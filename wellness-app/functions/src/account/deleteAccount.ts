@@ -43,7 +43,7 @@ async function deletePhotos(paths: readonly string[]) {
 }
 
 export const deleteAccount = onCall(
-  { region: REGION },
+  { region: REGION, invoker: 'public' },
   async (request): Promise<DeleteAccountResult> => {
     const uid = request.auth?.uid;
     if (!uid) throw new HttpsError('unauthenticated', 'ログインが必要です。');

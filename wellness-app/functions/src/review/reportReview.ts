@@ -17,37 +17,40 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { type Report, reportInputSchema, type Review } from '../../../app/src/types';
 import { db, REGION } from '../lib/admin';
 
-export const reportReview = onCall({ region: REGION }, async (request): Promise<{ ok: true }> => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError('unauthenticated', '通報にはログインが必要です。');
+export const reportReview = onCall(
+  { region: REGION, invoker: 'public' },
+  async (request): Promise<{ ok: true }> => {
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError('unauthenticated', '通報にはログインが必要です。');
 
-  const parsed = reportInputSchema.safeParse(request.data);
-  if (!parsed.success) {
-    throw new HttpsError(
-      'invalid-argument',
-      parsed.error.issues[0]?.message ?? '入力内容を確認してください。',
-    );
-  }
-  const { itemId, reviewId, reason, detail } = parsed.data;
+    const parsed = reportInputSchema.safeParse(request.data);
+    if (!parsed.success) {
+      throw new HttpsError(
+        'invalid-argument',
+        parsed.error.issues[0]?.message ?? '入力内容を確認してください。',
+      );
+    }
+    const { itemId, reviewId, reason, detail } = parsed.data;
 
-  const reviewSnap = await db.doc(`items/${itemId}/reviews/${reviewId}`).get();
-  if (!reviewSnap.exists) throw new HttpsError('not-found', '口コミが見つかりません。');
-  if ((reviewSnap.data() as Review).uid === uid) {
-    throw new HttpsError('failed-precondition', '自分の口コミは通報できません。');
-  }
+    const reviewSnap = await db.doc(`items/${itemId}/reviews/${reviewId}`).get();
+    if (!reviewSnap.exists) throw new HttpsError('not-found', '口コミが見つかりません。');
+    if ((reviewSnap.data() as Review).uid === uid) {
+      throw new HttpsError('failed-precondition', '自分の口コミは通報できません。');
+    }
 
-  const reportId = `${reviewId}_${uid}`;
-  const report: Report = {
-    id: reportId,
-    itemId,
-    reviewId,
-    uid,
-    reason,
-    detail: detail ? detail : null,
-    status: 'open',
-    createdAt: Date.now(),
-  };
-  await db.doc(`reports/${reportId}`).set(report);
-  logger.info('口コミが通報されました', { reportId, itemId, reviewId, reason });
-  return { ok: true };
-});
+    const reportId = `${reviewId}_${uid}`;
+    const report: Report = {
+      id: reportId,
+      itemId,
+      reviewId,
+      uid,
+      reason,
+      detail: detail ? detail : null,
+      status: 'open',
+      createdAt: Date.now(),
+    };
+    await db.doc(`reports/${reportId}`).set(report);
+    logger.info('口コミが通報されました', { reportId, itemId, reviewId, reason });
+    return { ok: true };
+  },
+);

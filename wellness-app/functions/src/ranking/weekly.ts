@@ -59,7 +59,7 @@ export const weeklyRankings = onSchedule(
   },
 );
 
-export const rebuildRankings = onCall({ region: REGION }, async (request) => {
+export const rebuildRankings = onCall({ region: REGION, invoker: 'public' }, async (request) => {
   if (request.auth?.token.admin !== true) {
     throw new HttpsError('permission-denied', 'この操作は運営のみ行えます。');
   }

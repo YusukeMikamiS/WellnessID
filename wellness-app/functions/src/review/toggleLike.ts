@@ -23,43 +23,46 @@ export interface ToggleLikeResult {
   likeCount: number;
 }
 
-export const toggleLike = onCall({ region: REGION }, async (request): Promise<ToggleLikeResult> => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError('unauthenticated', '「参考になった」にはログインが必要です。');
-  const parsed = inputSchema.safeParse(request.data);
-  if (!parsed.success) throw new HttpsError('invalid-argument', '口コミが指定されていません。');
-  const { itemId, reviewId } = parsed.data;
+export const toggleLike = onCall(
+  { region: REGION, invoker: 'public' },
+  async (request): Promise<ToggleLikeResult> => {
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError('unauthenticated', '「参考になった」にはログインが必要です。');
+    const parsed = inputSchema.safeParse(request.data);
+    if (!parsed.success) throw new HttpsError('invalid-argument', '口コミが指定されていません。');
+    const { itemId, reviewId } = parsed.data;
 
-  const reviewRef = db.doc(`items/${itemId}/reviews/${reviewId}`);
-  const likeRef = reviewRef.collection('likes').doc(uid);
-  const indexRef = db.doc(`reviews_index/${reviewId}`);
+    const reviewRef = db.doc(`items/${itemId}/reviews/${reviewId}`);
+    const likeRef = reviewRef.collection('likes').doc(uid);
+    const indexRef = db.doc(`reviews_index/${reviewId}`);
 
-  return db.runTransaction(async (tx) => {
-    const [reviewSnap, likeSnap, indexSnap] = await Promise.all([
-      tx.get(reviewRef),
-      tx.get(likeRef),
-      tx.get(indexRef),
-    ]);
-    if (!reviewSnap.exists) throw new HttpsError('not-found', '口コミが見つかりません。');
-    const review = reviewSnap.data() as Review;
-    if (review.status !== 'published') {
-      throw new HttpsError('failed-precondition', 'この口コミは表示されていません。');
-    }
-    if (review.uid === uid) {
-      throw new HttpsError('failed-precondition', '自分の口コミには付けられません。');
-    }
+    return db.runTransaction(async (tx) => {
+      const [reviewSnap, likeSnap, indexSnap] = await Promise.all([
+        tx.get(reviewRef),
+        tx.get(likeRef),
+        tx.get(indexRef),
+      ]);
+      if (!reviewSnap.exists) throw new HttpsError('not-found', '口コミが見つかりません。');
+      const review = reviewSnap.data() as Review;
+      if (review.status !== 'published') {
+        throw new HttpsError('failed-precondition', 'この口コミは表示されていません。');
+      }
+      if (review.uid === uid) {
+        throw new HttpsError('failed-precondition', '自分の口コミには付けられません。');
+      }
 
-    const liked = !likeSnap.exists;
-    const delta = liked ? 1 : -1;
-    if (liked) {
-      const like: ReviewLike = { uid, itemId, reviewId, createdAt: Date.now() };
-      tx.set(likeRef, like);
-    } else {
-      tx.delete(likeRef);
-    }
-    tx.update(reviewRef, { likeCount: FieldValue.increment(delta) });
-    if (indexSnap.exists) tx.update(indexRef, { likeCount: FieldValue.increment(delta) });
+      const liked = !likeSnap.exists;
+      const delta = liked ? 1 : -1;
+      if (liked) {
+        const like: ReviewLike = { uid, itemId, reviewId, createdAt: Date.now() };
+        tx.set(likeRef, like);
+      } else {
+        tx.delete(likeRef);
+      }
+      tx.update(reviewRef, { likeCount: FieldValue.increment(delta) });
+      if (indexSnap.exists) tx.update(indexRef, { likeCount: FieldValue.increment(delta) });
 
-    return { liked, likeCount: Math.max(0, review.likeCount + delta) };
-  });
-});
+      return { liked, likeCount: Math.max(0, review.likeCount + delta) };
+    });
+  },
+);

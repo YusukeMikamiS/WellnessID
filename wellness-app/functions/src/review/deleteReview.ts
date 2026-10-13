@@ -18,41 +18,44 @@ import { computeItemAggregates } from './aggregate';
 
 const inputSchema = z.object({ itemId: z.string().min(1), reviewId: z.string().min(1) });
 
-export const deleteReview = onCall({ region: REGION }, async (request): Promise<{ ok: true }> => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError('unauthenticated', 'ログインが必要です。');
-  const parsed = inputSchema.safeParse(request.data);
-  if (!parsed.success)
-    throw new HttpsError('invalid-argument', '削除する口コミが指定されていません。');
-  const { itemId, reviewId } = parsed.data;
+export const deleteReview = onCall(
+  { region: REGION, invoker: 'public' },
+  async (request): Promise<{ ok: true }> => {
+    const uid = request.auth?.uid;
+    if (!uid) throw new HttpsError('unauthenticated', 'ログインが必要です。');
+    const parsed = inputSchema.safeParse(request.data);
+    if (!parsed.success)
+      throw new HttpsError('invalid-argument', '削除する口コミが指定されていません。');
+    const { itemId, reviewId } = parsed.data;
 
-  const itemRef = db.doc(`items/${itemId}`);
-  const reviewRef = itemRef.collection('reviews').doc(reviewId);
+    const itemRef = db.doc(`items/${itemId}`);
+    const reviewRef = itemRef.collection('reviews').doc(reviewId);
 
-  await db.runTransaction(async (tx) => {
-    const [reviewSnap, itemSnap, publishedSnap] = await Promise.all([
-      tx.get(reviewRef),
-      tx.get(itemRef),
-      tx.get(itemRef.collection('reviews').where('status', '==', 'published')),
-    ]);
-    if (!reviewSnap.exists || !itemSnap.exists) {
-      throw new HttpsError('not-found', '口コミが見つかりません。');
-    }
-    const review = reviewSnap.data() as Review;
-    // 他人の口コミは消せない（退会済みで uid が null のものも本人とは確かめられないので消せない）
-    if (review.uid !== uid)
-      throw new HttpsError('permission-denied', '自分の口コミだけ削除できます。');
-    if (review.status === 'removed') return;
+    await db.runTransaction(async (tx) => {
+      const [reviewSnap, itemSnap, publishedSnap] = await Promise.all([
+        tx.get(reviewRef),
+        tx.get(itemRef),
+        tx.get(itemRef.collection('reviews').where('status', '==', 'published')),
+      ]);
+      if (!reviewSnap.exists || !itemSnap.exists) {
+        throw new HttpsError('not-found', '口コミが見つかりません。');
+      }
+      const review = reviewSnap.data() as Review;
+      // 他人の口コミは消せない（退会済みで uid が null のものも本人とは確かめられないので消せない）
+      if (review.uid !== uid)
+        throw new HttpsError('permission-denied', '自分の口コミだけ削除できます。');
+      if (review.status === 'removed') return;
 
-    const now = Date.now();
-    const remaining = publishedSnap.docs
-      .map((d) => d.data() as Review)
-      .filter((r) => r.id !== reviewId);
+      const now = Date.now();
+      const remaining = publishedSnap.docs
+        .map((d) => d.data() as Review)
+        .filter((r) => r.id !== reviewId);
 
-    tx.update(reviewRef, { status: 'removed', updatedAt: now });
-    tx.delete(db.doc(`reviews_index/${reviewId}`));
-    tx.update(itemRef, { ...computeItemAggregates(remaining), updatedAt: now });
-  });
+      tx.update(reviewRef, { status: 'removed', updatedAt: now });
+      tx.delete(db.doc(`reviews_index/${reviewId}`));
+      tx.update(itemRef, { ...computeItemAggregates(remaining), updatedAt: now });
+    });
 
-  return { ok: true };
-});
+    return { ok: true };
+  },
+);
