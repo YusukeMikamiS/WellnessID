@@ -93,3 +93,12 @@ Super Admin側で組織ポリシー `iam.allowedPolicyMemberDomains` の変更�
 
 - `wellnessidtest` のCallable Functions呼び出しがアプリから成功するか確認（Emulatorではなく実デプロイ環境で）。
 - 確認が取れ次第、TestFlight配信準備（`eas build --profile preview`）に進む。
+
+### Apple Developer Program登録状況：確認着手・未完了
+
+M3（10/17 TestFlight配信）の最大の不確定要素（`app/app.json` にApple Team情報なし、`app/eas.json` の `submit.production` が空）の確認に着手したが、Apple ID側の認証が絡む対話操作のため、本セッション内では完了せず持ち越し。
+
+- EAS（`stechmikami` アカウント）へのログインは確認済み。Apple資格情報はまだ未確認
+- 次回、以下のどちらか（両方が望ましい）で確認する：
+  1. `npx eas-cli credentials --platform ios`（対話式。build profileは `preview` を選択し、Apple Team・証明書・プロビジョニングプロファイルの設定有無を見る）
+  2. https://developer.apple.com/account/ に直接ログインし、Membershipのステータス（Active / 未加入 / 期限切れ）を確認（こちらが一次情報）
