@@ -102,3 +102,30 @@ M3（10/17 TestFlight配信）の最大の不確定要素（`app/app.json` にAp
 - 次回、以下のどちらか（両方が望ましい）で確認する：
   1. `npx eas-cli credentials --platform ios`（対話式。build profileは `preview` を選択し、Apple Team・証明書・プロビジョニングプロファイルの設定有無を見る）
   2. https://developer.apple.com/account/ に直接ログインし、Membershipのステータス（Active / 未加入 / 期限切れ）を確認（こちらが一次情報）
+
+## 2026-11-17
+
+### Apple Developer Program登録状況：名義確認・甲側の状況ヒアリング待ち
+
+- `npx eas-cli credentials --platform ios` を試みたが、Claude Code経由のターミナルでは標準入力が割り当てられず対話プロンプトに答えられないため実行不可（`Input is required, but stdin is not readable`）。EASログイン状態自体は `whoami` で確認済み（`stechmikami` / `y.mikami@stechco.net`、Owner権限）。
+- **決定**：Apple Developer Programアカウントは**甲（クライアント）名義**で登録・運用する（納品後のApp Store掲載・審査提出・更新を甲が行う想定のため）。乙（stechco）のApple IDではない。詳細は開発環境メモリ（`firebase-dev-project-wellnessidtest`）に記録済み。
+- ユーザーの認識（未確認・推測）：「おそらく甲側がApple Developer Programへの加入手続きを行い、Appleの審査（組織向け加入時のD-U-N-S番号確認等）を提出しているところではないか」とのこと。確定情報ではないため、**次回、甲に直接ステータスを確認する**（未加入／審査中／Active済みのどれか、Active済みなら「App Store Connect上でこちらのApple IDをUser（Developer以上の役割）として招待してもらう」依頼が必要）。
+
+### `wellnessidtest` のCallable Functions動作確認：✅ 完了
+
+Apple Developer Program待ちとは独立して進められる作業として着手。
+
+- **コード品質の再確認**：`npm run typecheck` / `npm run lint`（app・functions・scripts）はエラーゼロ。`firestore.rules` のテストは実は既に68件実装済みで全てpass（以前の調査は誤り）。`postReview.ts` もクライアントと同じ `reviewDraftSchema`（`app/src/types`）を直接importしており、zodスキーマ共有も問題なし（以前の調査は誤り）。
+- **Maestro E2E**：`.maestro/` 配下にflow一式とtestID追加を新規実装（Opusエージェント）。ただしこのWindows環境にはMaestro CLI・Android SDK・iOSシミュレータが無く、**実行は一度もできていない**。コードの構文チェックのみ。要・別環境（macOS/Android）での実行確認。未コミット。
+- **動作確認の方法**：このPCはWindowsのためiOSシミュレータ不可。Expo Go（実機）はSDKバージョン互換性エラーで使えなかった。代わりに `expo start` のWeb版（`react-native-web`導入済みで標準対応）をLAN経由でブラウザから検証する方法を採用し、これが有効だった。
+- **`wellnessidtest` への実データ投入**：既存の `scripts/seed/index.mts` は意図的な安全装置（`demo-`プレフィックスのプロジェクトID以外には書き込まない）があり使えなかったため、別スクリプト `scripts/seed/seed-wellnessidtest.mts` を新規作成（既存の生成ロジックを再利用、サービスアカウント認証、`project_id === "wellnessidtest"` の二重チェック付き）。`wellnessidtest`のサービスアカウントキーを `.secrets/wellnessidtest-serviceAccount.json` に配置（`.gitignore` の `*serviceAccount*.json` で除外済み）。969件書き込み、書き込み前後の検証OK（concerns 14件／items 100件）。ダミー投稿者の実Authアカウントは意図的に作らず（`authorSnapshot`で表示には足りるため、推測しやすいパスワードのテストアカウントを実環境に置かない判断）。複合インデックス（`concernIds` array-contains × `avgScore` 等）も `wellnessidtest` にデプロイ済みと確認済み。
+- **真の原因だったIAM権限不足を発見・解消**：ブラウザ経由でサインアップ→口コミ投稿を試すと「サーバーに接続できませんでした」エラー（`functions/internal`）。Node経由でクライアントSDKから直接 `postReview` を呼んで切り分けたところ、ブラウザのCORSではなく**サーバー側の500エラー**と判明。`firebase functions:log` で `PERMISSION_DENIED: Missing or insufficient permissions`（Firestoreへの書き込み権限不足）を確認。`wellnessidtest` は2026-10-06作成のプロジェクトで、Googleの仕様変更（2021年9月以降の新規プロジェクトはデフォルトサービスアカウントにEditor権限が自動付与されない）の影響と判断。
+  - **対応**：Google Cloud Console（IAM画面）で `822292324455-compute@developer.gserviceaccount.com`（Default compute service account）に `Cloud Datastore User`（`roles/datastore.user`）と `Firebase Authentication Admin`（`roles/firebaseauth.admin`、`deleteAccount`用の予防措置）を追加。ユーザーに手動で実施してもらった（gcloud CLI非導入、Firebase CLIの認証情報からのIAM変更は権限不足のため不可）。
+  - **確認結果**：✅ `postReview`成功（新規サインアップ→口コミ投稿が通る）／✅ `toggleLike`成功（他人の口コミにいいねできる。自分の口コミには「自分の口コミには付けられません」と正しく拒否される＝ビジネスロジックも正常）。
+- **`reportReview` / `deleteReview` / `deleteAccount` / `rebuildRankings` も動作確認・後片付け完了**（2026-11-17）。診断用Authユーザー・口コミ・通報は全て削除し、`items/prd-001`の集計値も診断前と完全一致する値に再計算済み。`rebuildRankings`は管理者クレーム無しで`permission-denied`になることも確認（認可ロジック正常）。
+- **🚨 新たに発見したバグ：`onUserCreated`（v1トリガー、サインアップ時に`role: 'free'`のCustom Claimsを付与する関数）が毎回権限エラーで失敗している**。ログに `Credential ... has insufficient permission to access the requested resource`。v1関数は先ほどIAM修正した「Default compute service account」ではなく、**App Engineのデフォルトサービスアカウント（`wellnessidtest@appspot.gserviceaccount.com`）で動いている**ためと推測（そちらには`roles/firebaseauth.admin`等が付与されていない）。影響：**現在`wellnessidtest`にサインアップしている実ユーザーは誰もCustom Claimsの`role`が付いていない**（admin以外の既存Authユーザー全員で確認）。
+  - **✅ 解消済み（2026-11-17）**：`wellnessidtest@appspot.gserviceaccount.com` に `Cloud Datastore User` と `Firebase Authentication Admin` を付与して解消。
+    - 原因の切り分けに手間取った点のメモ：このサービスアカウントは実在しIAM権限ゼロの状態だったため、Google CloudのIAM画面の一覧に**表示されていなかった**（権限が1つも無いプリンシパルは一覧に出ない）。「一覧から編集」ではなく「アクセス権を付与（新規プリンシパル追加）」が必要だった。実際にどのサービスアカウントが使われているかは、Cloud Functionsの当該関数の詳細画面（「サービスアカウント」欄）で確認するのが確実（IAM一覧からの推測は外れることがある）。
+    - 修正後、新規サインアップで `role: 'free'` のCustom Claimsが即時に付与されることを確認済み。
+  - **⚠️ 残課題**：このバグの影響期間中（`wellnessidtest`作成〜2026-11-17修正まで）にサインアップした既存ユーザーは、Custom Claimsが付与されないまま残っている（例：今日実際にテスターが投稿した `test` ユーザー 含む）。トリガーは作成時にしか発火しないため、**既存ユーザーへの遡及的なクレーム付与が必要**（Admin SDKで手動バックフィルするスクリプトを別途用意するか、該当ユーザーに再サインアップしてもらう）。
+- **Maestro E2Eの実環境での実行確認（macOS/Android環境が必要）**：未着手のまま
