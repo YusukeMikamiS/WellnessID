@@ -39,7 +39,10 @@ export function RankingRow({ rank, item, emoji, score, n, solicitedN, near, last
   const rankColor = rank != null ? RANK_COLORS[rank - 1] : undefined;
   return (
     <Link href={{ pathname: '/discover/item/[id]', params: { id: item.id } }} asChild>
-      <Pressable style={StyleSheet.flatten([styles.row, !last && styles.divider])}>
+      <Pressable
+        style={StyleSheet.flatten([styles.row, !last && styles.divider])}
+        testID={`ranking-row-${item.id}`}
+      >
         {rank != null &&
           (rankColor ? (
             <View style={[styles.rank, { backgroundColor: rankColor }]}>

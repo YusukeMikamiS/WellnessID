@@ -1,0 +1,64 @@
+# 初回起動 → オンボーディング（悩み選択・属性入力）→ 新規登録 → ホーム
+appId: net.stechco.wellness
+---
+# スプラッシュは2.5秒で自動的に進むので、タップが間に合わなくても失敗にしない
+- tapOn:
+    text: タップして進む
+    optional: true
+# 悩みのチップは絵文字と名前がひとつの要素にまとまるため、前後を .* で受ける
+- extendedWaitUntil:
+    visible: .*肩・首が重い.*
+    timeout: 20000
+- tapOn: .*肩・首が重い.*
+- tapOn: 次へ（.*）
+
+- tapOn: 40代
+- tapOn: 男性
+- tapOn: 週1回
+- scrollUntilVisible:
+    element:
+      text: これで探してみる
+- tapOn: これで探してみる
+
+- scrollUntilVisible:
+    element:
+      text: 無料登録して記録を残す
+    timeout: 20000
+- tapOn: 無料登録して記録を残す
+
+- extendedWaitUntil:
+    visible:
+      id: signup-nickname
+    timeout: 10000
+- tapOn:
+    id: signup-nickname
+- inputText: e2e_user
+- tapOn:
+    id: signup-email
+- inputRandomEmail
+- tapOn:
+    id: signup-password
+- inputText: password123
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: 同意して登録する
+- tapOn: 同意して登録する
+- extendedWaitUntil:
+    notVisible:
+      id: signup-email
+    timeout: 20000
+
+# 登録後は router.dismissAll でオンボーディングの3ステップ目に戻る。直接ホームに戻った場合も通す
+- runFlow:
+    when:
+      visible: 準備できました
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: はじめる
+      - tapOn: はじめる
+- extendedWaitUntil:
+    visible:
+      id: concern-shoulder
+    timeout: 20000

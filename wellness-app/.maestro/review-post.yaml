@@ -1,0 +1,13 @@
+# CLAUDE.md §10：悩み選択 → 比較 → 詳細 → 投稿
+# 前提：Firebase Emulator 起動＋seed 投入済み（手順は .maestro/README.md）
+appId: net.stechco.wellness
+name: 悩み選択から口コミ投稿まで
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/onboarding-signup.yaml
+- runFlow: subflows/compare-and-open-item.yaml
+- runFlow:
+    file: subflows/post-review.yaml
+    env:
+      REVIEW_TEXT: E2E review - used it for three months and my sleep clearly improved.

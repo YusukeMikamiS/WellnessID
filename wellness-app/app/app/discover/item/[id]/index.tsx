@@ -202,7 +202,10 @@ export default function ItemScreen() {
         </View>
 
         <Link href={{ pathname: '/discover/item/[id]/post', params: { id: item.id } }} asChild>
-          <Text style={StyleSheet.flatten([styles.postButton, elevation.card])}>
+          <Text
+            style={StyleSheet.flatten([styles.postButton, elevation.card])}
+            testID="item-post-review"
+          >
             <Ionicons name="create-outline" size={16} color={colors.surface} /> 口コミを書く
           </Text>
         </Link>

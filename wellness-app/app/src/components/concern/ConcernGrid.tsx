@@ -18,7 +18,7 @@ export function ConcernGrid({ concerns }: { concerns: readonly Concern[] }) {
           href={{ pathname: '/discover/concern/[id]', params: { id: concern.id } }}
           asChild
         >
-          <Pressable style={styles.cell}>
+          <Pressable style={styles.cell} testID={`concern-${concern.id}`}>
             <Text style={styles.emoji}>{concern.emoji}</Text>
             <Text style={styles.name} numberOfLines={2}>
               {concern.name}

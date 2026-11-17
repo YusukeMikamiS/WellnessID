@@ -66,6 +66,7 @@ export default function SignupScreen() {
               label="ニックネーム（口コミに表示されます）"
               placeholder="例：kenta_f"
               autoCapitalize="none"
+              testID="signup-nickname"
               value={field.value}
               onChangeText={field.onChange}
               onBlur={field.onBlur}
@@ -84,6 +85,7 @@ export default function SignupScreen() {
               autoComplete="email"
               keyboardType="email-address"
               textContentType="emailAddress"
+              testID="signup-email"
               value={field.value}
               onChangeText={field.onChange}
               onBlur={field.onBlur}
@@ -101,6 +103,7 @@ export default function SignupScreen() {
               secureTextEntry
               autoComplete="new-password"
               textContentType="newPassword"
+              testID="signup-password"
               value={field.value}
               onChangeText={field.onChange}
               onBlur={field.onBlur}

@@ -1,0 +1,45 @@
+# 詳細 → 口コミを書く → 必須項目（星・目的・使用期間・継続中・購入先・本文）を入れて投稿
+appId: net.stechco.wellness
+---
+- scrollUntilVisible:
+    element:
+      id: item-post-review
+- tapOn:
+    id: item-post-review
+- extendedWaitUntil:
+    visible:
+      id: star-picker-4
+    timeout: 15000
+- tapOn:
+    id: star-picker-4
+- tapOn: 肩・首が重い
+- tapOn: 3ヶ月
+# 継続中は既定で「続けている」が選ばれている
+- assertVisible: 続けている
+- scrollUntilVisible:
+    element:
+      text: Amazon
+- tapOn: Amazon
+- scrollUntilVisible:
+    element:
+      id: review-text
+- tapOn:
+    id: review-text
+- inputText: ${REVIEW_TEXT}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: 投稿する
+- tapOn: 投稿する
+
+# 投稿後は詳細へ戻る。詳細は下までスクロールした位置のままなので、上へ戻りながら自分の口コミ（新しい順の先頭）を探す
+- extendedWaitUntil:
+    notVisible:
+      id: review-text
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: ${REVIEW_TEXT}
+    direction: UP
+    timeout: 20000
+- assertVisible: e2e_user

@@ -304,6 +304,7 @@ export default function PostReviewScreen() {
               maxLength={REVIEW_MAX_TEXT_LENGTH}
               placeholder={`続けてみて感じたこと、変化、合わなかった点などを書いてください（${REVIEW_MIN_TEXT_LENGTH}文字以上）`}
               style={styles.textArea}
+              testID="review-text"
               value={field.value}
               onChangeText={field.onChange}
               onBlur={field.onBlur}

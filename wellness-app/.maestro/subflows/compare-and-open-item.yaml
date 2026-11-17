@@ -1,0 +1,23 @@
+# ホームの悩み「肩・首が重い」→ 悩み別ランキングで比較 → 商品の詳細
+# seed では肩・首の PRODUCT は prd-009（高反発マットレス AIR）と prd-008 の2件
+appId: net.stechco.wellness
+---
+- tapOn:
+    id: concern-shoulder
+- extendedWaitUntil:
+    visible: みんなの評価
+    timeout: 15000
+- tapOn: みんなの評価
+- assertVisible: あなたと近い人
+- tapOn: PRODUCT（.*）
+- extendedWaitUntil:
+    visible:
+      id: ranking-row-prd-009
+    timeout: 15000
+- assertVisible:
+    id: ranking-row-prd-008
+- tapOn:
+    id: ranking-row-prd-009
+- extendedWaitUntil:
+    visible: 高反発マットレス AIR
+    timeout: 15000

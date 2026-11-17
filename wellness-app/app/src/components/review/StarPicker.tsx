@@ -21,6 +21,7 @@ export function StarPicker({ value, onChange }: Props) {
           key={star}
           onPress={() => onChange(star)}
           hitSlop={6}
+          testID={`star-picker-${star}`}
           accessibilityRole="radio"
           accessibilityState={{ checked: value === star }}
           accessibilityLabel={`★${star}`}
