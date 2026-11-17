@@ -2,6 +2,16 @@
 
 > 日々の進捗と未解決課題をここに置く。プロジェクト完了後は削除予定の一時ファイル。
 
+## 甲側の対応待ち（2026-11-17 時点）
+
+- **Apple Developer Program登録状況の確認**（詳細は11/17のセクション参照）。未加入／審査中／Active済みのどれかを甲に確認依頼中。
+- **楽天ウェブサービスのアプリID発行**：商品価格の自動取得・表示機能に必要（詳細は11/17のセクション参照）。湯本様へ依頼文を送付済み。アプリIDを受け取り次第、`functions/.env.wellnessidtest` に設定してデプロイする。
+- **`wellness-id-62d44` への一時的なオーナー権限付与**：Functionsデプロイがサービスアカウントの権限不足でブロック中（詳細は本番環境のセクション参照）。湯本様への依頼文を準備中・送付待ち。
+
+## 検討事項（スコープ外・将来的な機能アイデア）
+
+- **アフィリエイト収益化（2026-11-17 時点、未着手・要検討）**：現状、商品の外部リンク（Amazon／楽天）はアフィリエイト追跡なしのただのURL。収益化するなら、Amazon・楽天それぞれ「開発者登録」とは別に「アフィリエイト登録」が必要で、リンクURLをアフィリエイトID付きの形式に変える必要がある。費用はかからないが、ユーザーへの開示（景品表示法・ステマ規制まわりの配慮。TODO-Bの「PR」ラベルの考え方と足並みを揃えるべきか要検討）も合わせて検討する必要がある。今回は価格表示機能の完成を優先するため着手しない。
+
 ## 2026-10-06
 
 ### Firebase テスト環境（`wellnessidtest`）
@@ -29,11 +39,18 @@
 
 ### Firebase 本番環境（`wellness-id-62d44`、甲所有）
 
-こちらは編集者権限のみのため、以下が甲への依頼待ちで未着手。
-
-- Firestore作成（ネイティブモード）
-- Blazeプランへの変更
-- （以降、テスト用で済ませた）Authentication有効化・Storage有効化・Functionsデプロイ・本番用の予算アラート設定 等
+- ✅ **Firestore作成・Blazeプラン変更：完了済み**（2026-11-17確認。`firebase firestore:databases:list --project wellness-id-62d44` で `(default)` データベースが `FIRESTORE_NATIVE` / `STANDARD` で存在することを確認。Blaze適用はユーザー申告ベース、Firestore存在と合わせて矛盾なし）
+- ✅ **Firestore rules / indexes デプロイ：完了**（2026-11-17、`firebase deploy --only firestore:rules,firestore:indexes --project wellness-id-62d44`）
+- ✅ **Storage rules デプロイ：完了**（2026-11-17、`firebase deploy --only storage --project wellness-id-62d44`。`firebasestorage.googleapis.com` が自動で有効化された）
+- 🚨 **Functions デプロイ：失敗（ブロック中）**（2026-11-17）：9関数すべてCloud Buildの段階で失敗。
+  ```
+  Build failed: Access to bucket gcf-sources-603965136087-asia-northeast1 denied.
+  You must grant Storage Object Viewer permission to 603965136087-compute@developer.gserviceaccount.com.
+  ```
+  編集者権限ではIAM付与ができず自己解決不可（`wellnessidtest`と同根のGCPデフォルトSA権限不足の問題。詳細は2026-10-06のセクション参照）。`wellnessidtest`での経験から、Functionsをデプロイすると同系統の問題（v1トリガー用`appspot`SAの権限不足等）が本番でも再発する可能性が高いと想定。
+  - 対応方針：湯本様経由で甲に `wellness-id-62d44` 限定の**一時的なオーナー権限**付与を依頼する文面を作成・送付準備中（編集者権限の往復で都度IAM指示を出すより確実なため）。付与され次第、IAM修正→Functionsデプロイ→必要に応じて編集者権限に戻す。
+- **残り（編集者権限で対応可能）**：Authentication有効化・本番用の予算アラート設定 等。未着手。
+- **オーナー権限待ち**：Functionsデプロイのブロック解消（上記）。
 
 ### TestFlight配信準備
 
