@@ -24,7 +24,7 @@ import { Badge } from '@/components/ui/Badge';
 import { QueryState } from '@/components/ui/QueryState';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Stars } from '@/components/ui/Stars';
-import { KIND_LABELS, sampleLabel } from '@/lib/labels';
+import { KIND_LABELS, priceLabel, sampleLabel } from '@/lib/labels';
 import { profileCohort, useProfileStore } from '@/stores/profile';
 import { useSession, withoutBlocked } from '@/stores/session';
 import { colors, elevation, kindColors, radius, spacing, typography } from '@/theme/tokens';
@@ -83,10 +83,7 @@ export default function ItemScreen() {
   const nearN = myCohort ? (item.cohortScores[myCohort]?.n ?? 0) : null;
   const goalName = (cid: string) => concerns.data?.find((c) => c.id === cid)?.name ?? cid;
   const itemConcerns = (concerns.data ?? []).filter((c) => item.concernIds.includes(c.id));
-  const price =
-    item.price != null
-      ? `¥${item.price.toLocaleString('ja-JP')}${item.kind === 'product' ? '' : '〜'}`
-      : null;
+  const price = priceLabel(item);
 
   return (
     <>
@@ -124,7 +121,12 @@ export default function ItemScreen() {
               <Text style={styles.sample}>口コミはまだありません</Text>
             )}
           </View>
-          {price && <Text style={styles.price}>{price}</Text>}
+          {price && (
+            <View>
+              <Text style={styles.price}>{price.amount}</Text>
+              {price.note && <Text style={styles.priceNote}>{price.note}</Text>}
+            </View>
+          )}
         </View>
 
         <View style={styles.stats}>
@@ -278,6 +280,10 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 28,
     color: colors.ink,
+  },
+  priceNote: {
+    ...typography.caption,
+    color: colors.inkMuted,
   },
   stats: {
     flexDirection: 'row',

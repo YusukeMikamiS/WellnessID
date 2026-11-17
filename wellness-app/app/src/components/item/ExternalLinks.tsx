@@ -26,7 +26,8 @@ function buttonsFor(item: Item, service?: ServiceDetail | null): LinkButton[] {
   const links = item.externalLinks ?? {};
   if (item.kind === 'product') {
     return [
-      links.amazon && { key: 'amazon', title: 'Amazon', sub: 'で購入', url: links.amazon },
+      // Amazon は価格を取得できない（Item.rakutenPrice の注記）ので、リンクだけを出す
+      links.amazon && { key: 'amazon', title: 'Amazon', sub: 'で見る', url: links.amazon },
       links.rakuten && { key: 'rakuten', title: '楽天市場', sub: 'で購入', url: links.rakuten },
       links.official && {
         key: 'official',

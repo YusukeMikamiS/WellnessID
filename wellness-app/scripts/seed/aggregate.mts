@@ -96,7 +96,14 @@ export function buildItemDocs(seeds: readonly ItemSeed[], reviews: readonly Revi
       updatedAt: SEED_NOW,
     };
     if (seed.brand !== undefined) item.brand = seed.brand;
-    if (seed.price !== undefined) item.price = seed.price;
+    if (seed.price !== undefined) {
+      if (seed.kind === 'product') {
+        item.rakutenPrice = seed.price;
+        item.priceUpdatedAt = SEED_NOW;
+      } else {
+        item.price = seed.price;
+      }
+    }
     // 外部導線は架空のURLにする（実在の商品ページやアフィリエイトリンクを入れない）
     item.externalLinks =
       seed.kind === 'product'

@@ -52,6 +52,7 @@ export interface ItemSeed {
   categoryId: string;
   name: string;
   brand?: string;
+  /** 商品は Item.rakutenPrice、店舗・専門家は Item.price（目安価格）になる */
   price?: number;
   concernIds: string[];
   operatorOwned: boolean;

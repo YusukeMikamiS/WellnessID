@@ -73,8 +73,15 @@ export interface Item {
   /** 商品のブランド名。店舗・専門家では未設定。 */
   brand?: string;
   imageUrl?: string;
-  /** 価格（円・税込）。店舗・専門家では未設定または目安価格。 */
+  /** 店舗・専門家の目安価格（円・税込、「〜」付きで表示）。商品では使わない（商品は rakutenPrice）。 */
   price?: number;
+  /**
+   * 商品：楽天市場での価格（円・税込）。Functions の updateRakutenPrices が毎日書く。
+   * Amazon の価格は持たない（PA-API は販売実績が条件で使えず、スクレイピングは規約違反のため、リンクのみにする）。
+   */
+  rakutenPrice?: number;
+  /** rakutenPrice を最後に確認した日時。画面に「最終確認」として必ず併記する。 */
+  priceUpdatedAt?: EpochMillis;
   /** 紐づく悩み・目的タグ。array-contains × avgScore の複合インデックス対象。 */
   concernIds: string[];
   /**

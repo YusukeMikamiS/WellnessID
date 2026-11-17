@@ -10,6 +10,7 @@ import type {
   DiscoverySource,
   ExerciseFreq,
   Gender,
+  Item,
   ItemKind,
   PurchaseSource,
   ReportReason,
@@ -109,4 +110,23 @@ export function monthsLabel(months: number): string {
 /** 例：「n=12件（うち依頼・関係者 8）」。依頼などが0件なら内訳は出さない（TODO-B） */
 export function sampleLabel(n: number, solicitedN: number): string {
   return solicitedN > 0 ? `n=${n}件（うち依頼・関係者 ${solicitedN}）` : `n=${n}件`;
+}
+
+/**
+ * 価格の表示。商品は楽天市場の価格と最終確認日（Amazon は価格を出さない）、
+ * 店舗・専門家は目安価格（「〜」付き）。出す価格が無ければ null。
+ */
+export function priceLabel(item: Item): { amount: string; note: string | null } | null {
+  const yen = (v: number) => `¥${v.toLocaleString('ja-JP')}`;
+  if (item.kind !== 'product') {
+    return item.price != null ? { amount: `${yen(item.price)}〜`, note: null } : null;
+  }
+  if (item.rakutenPrice == null) return null;
+  const checked = item.priceUpdatedAt != null ? new Date(item.priceUpdatedAt) : null;
+  return {
+    amount: yen(item.rakutenPrice),
+    note: checked
+      ? `楽天市場・最終確認：${checked.getMonth() + 1}月${checked.getDate()}日`
+      : '楽天市場の価格',
+  };
 }

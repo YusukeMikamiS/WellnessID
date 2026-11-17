@@ -8,7 +8,7 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { KIND_LABELS, sampleLabel } from '@/lib/labels';
+import { KIND_LABELS, priceLabel, sampleLabel } from '@/lib/labels';
 import { colors, elevation, kindColors, radius, spacing, typography } from '@/theme/tokens';
 import { type Item, OPERATOR_OWNED_BADGE } from '@/types';
 
@@ -17,10 +17,7 @@ import { Stars } from '../ui/Stars';
 
 export function ItemCard({ item, emoji }: { item: Item; emoji: string }) {
   const kind = kindColors[item.kind];
-  const price =
-    item.price != null
-      ? `¥${item.price.toLocaleString('ja-JP')}${item.kind === 'product' ? '' : '〜'}`
-      : null;
+  const price = priceLabel(item);
   return (
     <Link href={{ pathname: '/discover/item/[id]', params: { id: item.id } }} asChild>
       <Pressable style={StyleSheet.flatten([styles.card, elevation.card])}>
@@ -49,7 +46,16 @@ export function ItemCard({ item, emoji }: { item: Item; emoji: string }) {
           ) : (
             <Text style={styles.sample}>口コミはまだありません</Text>
           )}
-          {price && <Text style={styles.price}>{price}</Text>}
+          {price && (
+            <>
+              <Text style={styles.price}>{price.amount}</Text>
+              {price.note && (
+                <Text style={styles.sample} numberOfLines={1}>
+                  {price.note}
+                </Text>
+              )}
+            </>
+          )}
           {item.operatorOwned && (
             <Badge label={OPERATOR_OWNED_BADGE} fg={colors.primaryStrong} bg={colors.primarySoft} />
           )}

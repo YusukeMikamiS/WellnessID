@@ -7,7 +7,7 @@
  *
  * 企画書 Rev.3 ⑫ で ★ が付いているものが Callable の対象：
  *   onboard.estimateCohort / review.postReview / review.reportReview
- * ＋ ランキングの週次集計（スケジューラ）
+ * ＋ ランキングの週次集計・楽天市場の価格の毎日更新（スケジューラ）
  *
  * TODO-B 確定：postReview は postingCategory を 'normal' で書く（クライアントに区分を指定させない）。
  * 投稿者が利害関係を自己申告した場合（affiliationDeclared）だけ 'affiliated' にする。
@@ -24,6 +24,7 @@
 
 export { onUserCreated } from './account/claims';
 export { deleteAccount } from './account/deleteAccount';
+export { dailyRakutenPrices } from './price/updateRakutenPrices';
 export { rebuildRankings, weeklyRankings } from './ranking/weekly';
 export { deleteReview } from './review/deleteReview';
 export { reportReview } from './review/reportReview';
