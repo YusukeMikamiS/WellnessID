@@ -21,6 +21,7 @@
     "emu": "npm run build -w functions && firebase emulators:start --project demo-wellnessid --import=.emulator-data --export-on-exit=.emulator-data",
     "seed": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed/index.mts",
     "seed:check": "npm run seed -- --dry-run",
+    "seed:wellnessidtest": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed/seed-wellnessidtest.mts",
     "rankings": "node --disable-warning=ExperimentalWarning scripts/rankings.mts"
   },
   "devDependencies": {
