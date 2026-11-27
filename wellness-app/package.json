@@ -22,6 +22,8 @@
     "seed": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed/index.mts",
     "seed:check": "npm run seed -- --dry-run",
     "seed:wellnessidtest": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed/seed-wellnessidtest.mts",
+    "backfill:wellnessidtest-claims": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/backfill-role-claims-wellnessidtest.mts",
+    "backfill:wellnessidtest-claims:apply": "npm run backfill:wellnessidtest-claims -- --apply",
     "rankings": "node --disable-warning=ExperimentalWarning scripts/rankings.mts"
   },
   "devDependencies": {
