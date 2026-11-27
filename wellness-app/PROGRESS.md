@@ -2,9 +2,8 @@
 
 > 日々の進捗と未解決課題をここに置く。プロジェクト完了後は削除予定の一時ファイル。
 
-## 甲側の対応待ち（2026-11-17 時点）
+## 甲側の対応待ち（2026-11-26 時点）
 
-- **Apple Developer Program登録状況の確認**（詳細は11/17のセクション参照）。未加入／審査中／Active済みのどれかを甲に確認依頼中。
 - **楽天ウェブサービスのアプリID発行**：商品価格の自動取得・表示機能に必要（詳細は11/17のセクション参照）。湯本様へ依頼文を送付済み。アプリIDを受け取り次第、`functions/.env.wellnessidtest` に設定してデプロイする。
 - **`wellness-id-62d44` への一時的なオーナー権限付与**：Functionsデプロイがサービスアカウントの権限不足でブロック中（詳細は本番環境のセクション参照）。湯本様への依頼文を準備中・送付待ち。
 
@@ -144,5 +143,39 @@ Apple Developer Program待ちとは独立して進められる作業として着
   - **✅ 解消済み（2026-11-17）**：`wellnessidtest@appspot.gserviceaccount.com` に `Cloud Datastore User` と `Firebase Authentication Admin` を付与して解消。
     - 原因の切り分けに手間取った点のメモ：このサービスアカウントは実在しIAM権限ゼロの状態だったため、Google CloudのIAM画面の一覧に**表示されていなかった**（権限が1つも無いプリンシパルは一覧に出ない）。「一覧から編集」ではなく「アクセス権を付与（新規プリンシパル追加）」が必要だった。実際にどのサービスアカウントが使われているかは、Cloud Functionsの当該関数の詳細画面（「サービスアカウント」欄）で確認するのが確実（IAM一覧からの推測は外れることがある）。
     - 修正後、新規サインアップで `role: 'free'` のCustom Claimsが即時に付与されることを確認済み。
-  - **⚠️ 残課題**：このバグの影響期間中（`wellnessidtest`作成〜2026-11-17修正まで）にサインアップした既存ユーザーは、Custom Claimsが付与されないまま残っている（例：今日実際にテスターが投稿した `test` ユーザー 含む）。トリガーは作成時にしか発火しないため、**既存ユーザーへの遡及的なクレーム付与が必要**（Admin SDKで手動バックフィルするスクリプトを別途用意するか、該当ユーザーに再サインアップしてもらう）。
+  - **✅ 残課題・解消済み（2026-11-27）**：このバグの影響期間中（`wellnessidtest`作成〜2026-11-17修正まで）にサインアップした既存ユーザー2件（`test@gmai.com` / `test@test.com`）にCustom Claimsが付与されないまま残っていた問題。バックフィルスクリプト `scripts/backfill-role-claims-wellnessidtest.mts`（`npm run backfill:wellnessidtest-claims` でドライラン、`:apply` で実行）を新規作成し、2件とも `role: 'free'` を付与。再度ドライラン確認し、対象0件（全3件に`role`あり）を確認済み。
 - **Maestro E2Eの実環境での実行確認（macOS/Android環境が必要）**：未着手のまま
+
+## 2026-11-20
+
+### Apple Developer Program：甲の加入審査通過を確認
+
+- ✅ **甲（クライアント）名義のApple Developer Program加入審査が通過**したとの報告をユーザーから受けた（2026-11-20）。2026-11-17のセクションで「未加入／審査中／Active済みのどれか」としていた不確定状態が確定し、**Active済み**であることが判明。
+- **次のアクション**：
+  1. **甲へのUser招待依頼**（未着手）：App Store Connect上で、こちらのApple ID（`y.mikami@stechco.net`）をUser（Developer以上の役割）として招待してもらうよう甲に依頼する。
+  2. **資格情報の設定**：招待を受けたら `npx eas-cli credentials --platform ios` で資格情報（Apple Team・証明書・プロビジョニングプロファイル）を設定する。⚠️ この対話式コマンドはClaude Code経由のターミナルでは実行できない（stdin不可、2026-11-17時点で既知）ため、**ユーザー自身の端末で実行する必要がある**。
+  3. **TestFlight配信の試行**：資格情報の設定後、`eas build --profile preview` → `eas submit` でTestFlight配信を試す。
+
+### 他のブロッカー：状況変化なし
+
+- 🚨 **本番Firebase（`wellness-id-62d44`）のFunctionsデプロイ**：一時的なオーナー権限付与の依頼は11/17時点から状況変化なし。継続して甲の対応待ち。
+- **楽天ウェブサービスのアプリID受領**：11/17時点から状況変化なし。継続して甲の対応待ち。
+
+## 2026-11-26
+
+### Apple Developer Program：甲によるApp Store ConnectへのUser招待を受領
+
+- ✅ **甲からApp Store ConnectのUser招待を受領**（ユーザー報告）。2026-11-20時点の「次のアクション1（甲へのUser招待依頼）」が完了し、ブロッカーが解消。
+- **次のアクション**：
+  1. 招待の承諾（Apple IDでApp Store Connectにログインし、招待を承認する。ユーザー自身の操作）。
+  2. **資格情報の設定**：`npx eas-cli credentials --platform ios` で資格情報（Apple Team・証明書・プロビジョニングプロファイル）を設定する。⚠️ この対話式コマンドはClaude Code経由のターミナルでは実行できない（stdin不可、2026-11-17時点で既知）ため、**ユーザー自身の端末で実行する必要がある**。
+  3. **TestFlight配信の試行**：資格情報の設定後、`eas build --profile preview` → `eas submit` でTestFlight配信を試す。
+
+### `eas-cli credentials` 実行時エラー：「Apple AccountがiTunes Connect用に設定されていない」
+
+- ユーザーが `eas-cli credentials --platform ios` を実行したところ、Apple IDがiTunes Connect（App Store Connect）用に設定されていない旨のエラーが発生。
+- **原因の切り分け**：EAS公式ドキュメント（[Apple Developer Program roles and permissions for EAS Build](https://docs.expo.dev/app-signing/apple-developer-program-roles-and-permissions)）によると、証明書・プロビジョニングプロファイルの生成が可能なのは、組織アカウントで `Account Holder` / `Admin` ロール、または `App Manager` ロール＋App Store Connectユーザー権限の「証明書、識別子、プロファイルへのアクセス」ON の場合のみ。招待されたロールがこれを満たしていない可能性が高い。
+- **対処方針（甲に依頼）**：App Store Connect「ユーザとアクセス」で `y.mikami@stechco.net` のロールを `Admin` に変更、または `App Manager` ロールのまま証明書アクセス権限をONにしてもらう。
+- **代替案**：甲（Account Holder）自身の端末で一度 `eas-cli credentials --platform ios` を実行し証明書をEASプロジェクトに登録してもらえば、以降はこちら側のロールが低くてもビルドは可能。
+- ✅ **甲へロール変更の依頼文を送付済み**（2026-11-26）。`Admin`への変更、または`App Manager`＋証明書アクセス権限ONのいずれかを依頼。
+- 次回、甲からの対応完了の連絡を受けたら `npx eas-cli credentials --platform ios` を再実行して解消するか確認する（ユーザー自身の端末で実行）。
