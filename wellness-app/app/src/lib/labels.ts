@@ -121,6 +121,8 @@ export function priceLabel(item: Item): { amount: string; note: string | null } 
   if (item.kind !== 'product') {
     return item.price != null ? { amount: `${yen(item.price)}〜`, note: null } : null;
   }
+  // 楽天ウェブサービス障害のため一時的に商品価格の表示を止めている。復旧したらこの return null を外す
+  if (item.kind === 'product') return null;
   if (item.rakutenPrice == null) return null;
   const checked = item.priceUpdatedAt != null ? new Date(item.priceUpdatedAt) : null;
   return {
