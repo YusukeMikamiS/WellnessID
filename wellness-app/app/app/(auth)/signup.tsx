@@ -7,6 +7,7 @@
  * 【規約】利用規約・プライバシーポリシーへの同意を得てから登録する（App Store / Google Play 審査要件）。
  * 退会後も口コミが匿名で残ること（TODO-A）も、ここで明示する。
  * TODO：利用規約・プライバシーポリシーの本文ページへのリンク（文言は M2 の法務確認後）。
+ * 本文を書く際は、Amazon・楽天のアフィリエイト開示文言も含めること（ExternalLinks.tsx参照）。
  */
 
 import { zodResolver } from '@hookform/resolvers/zod';

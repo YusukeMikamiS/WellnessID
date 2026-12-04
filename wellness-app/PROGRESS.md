@@ -179,3 +179,180 @@ Apple Developer Program待ちとは独立して進められる作業として着
 - **代替案**：甲（Account Holder）自身の端末で一度 `eas-cli credentials --platform ios` を実行し証明書をEASプロジェクトに登録してもらえば、以降はこちら側のロールが低くてもビルドは可能。
 - ✅ **甲へロール変更の依頼文を送付済み**（2026-11-26）。`Admin`への変更、または`App Manager`＋証明書アクセス権限ONのいずれかを依頼。
 - 次回、甲からの対応完了の連絡を受けたら `npx eas-cli credentials --platform ios` を再実行して解消するか確認する（ユーザー自身の端末で実行）。
+
+## 2026-12-01
+
+### Apple Developer Program：甲からの招待を受領
+
+- ✅ **甲からApple Developer Programのチームメンバーとしての招待を受領**（ユーザー報告）。2026-11-26時点で依頼していたロール変更（`Admin`への変更、または`App Manager`＋証明書アクセス権限ON）への対応と見られる。
+- **次のアクション**：
+  1. 招待の承諾（Apple IDで `developer.apple.com/account` にログインし、招待を承認する。ユーザー自身の操作）。
+  2. ロールが `Admin` になっているか、Peopleページで確認する。
+  3. `npx eas-cli credentials --platform ios` を再実行し、「Apple AccountがiTunes Connect用に設定されていない」エラーが解消しているか確認する（ユーザー自身の端末で実行）。
+  4. 解消すれば `eas build --profile preview` → `eas submit` でTestFlight配信を試行する。
+
+### ロール確認：App Manager（証明書アクセス権限の有無が未確認）
+
+- ユーザーが自分のロールを確認したところ `App Manager` だった（ユーザー報告）。
+- 2026-11-26時点の原因分析（EAS公式ドキュメント）どおり、`App Manager` ロールだけでは証明書・プロビジョニングプロファイルの生成はできない。App Store Connect「ユーザとアクセス」の個別権限「証明書、識別子、プロファイルへのアクセス（Access to Certificates, Identifiers & Profiles）」が別途ONになっている必要がある。
+- **次のアクション**：
+  1. App Store Connect「ユーザとアクセス」で、自分のアカウントの「証明書、識別子、プロファイルへのアクセス」権限がONになっているか確認する（ユーザー自身の操作）。
+  2. OFFの場合：甲に、その権限をONにしてもらうよう依頼する。
+  3. ONになっている（または甲が対応した）後、`npx eas-cli credentials --platform ios` を再実行し、エラーが解消したか確認する（ユーザー自身の端末で実行）。
+
+#### 証明書アクセス権限：ONであることを確認
+
+- ユーザーが確認したところ、「証明書、識別子、プロファイルへのアクセス」権限はすでにONだった（ユーザー報告）。権限面のブロッカーは解消している可能性が高い。
+- **次のアクション**：`npx eas-cli credentials --platform ios` を再実行し、以前のエラー（「Apple AccountがiTunes Connect用に設定されていない」）が解消したか確認する（ユーザー自身の端末で実行）。解消すれば `eas build --profile preview` → `eas submit` でTestFlight配信を試行する。
+
+#### 資格情報の設定完了：Apple Developer Programまわりのブロッカー解消
+
+- ユーザーが `cd C:\dev\WellnessID\wellness-app\app` の上で `npx eas-cli credentials --platform ios`（build profile: `preview`）を実行し、以下を完了した。
+  - Apple Distribution Certificateの新規作成
+  - テスト用iPhone（私物）のデバイス登録（Websiteからの構成プロファイルインストール）
+  - Provisioning Profileの作成
+  - 最終的に「All credentials are ready to build @stechmikami/wellness-id (net.stechco.wellness)」と表示され、資格情報の設定が完了
+- 2026-11-20から続いていたApple Developer Program / App Store Connectのロール・証明書関連のブロッカーは、これで解消した。
+- **次のアクション（どちらから進めるか未定）**：
+  1. 動作確認：`npx eas build --profile preview --platform ios` でアドホックビルドを作成し、登録済みの私物iPhoneに直接インストールして動作確認する。
+  2. TestFlight配信：`npx eas build --profile production --platform ios` でストア配信用ビルドを作成 → `npx eas submit --platform ios` でApp Store Connect（TestFlight）に提出する。
+  - 補足：`eas.json` の `preview` は `distribution: "internal"`（アドホック、デバイス登録必要）、`production` は未指定＝ストア配信（デバイス登録不要）。TestFlight提出には `production` プロファイルが必要。
+
+#### previewビルドの実機動作確認が完了
+
+- `npx eas-cli build --profile preview --platform ios` でアドホックビルドを作成し、登録済みの私物iPhoneにインストールした。
+- 初回起動時に「デベロッパモードが必要」というiOS側の制約が出たが、「設定」→「プライバシーとセキュリティ」→「デベロッパモード」をONにして再起動・確認することで解消した。
+- その後アプリが正常に起動し、実機での動作確認が完了した（ユーザー報告）。
+- これで「Apple Developer Programへの招待 → ロール・証明書権限の確認 → 資格情報設定 → previewビルド → 実機インストール・起動確認」までの一連の流れが完了した。
+- **次のアクション（未着手）**：TestFlight配信を行う場合は、`npx eas-cli build --profile production --platform ios` でストア配信用ビルドを作成 → `npx eas-cli submit --platform ios` でApp Store Connectに提出する。
+
+#### 本番Firebase（`wellness-id-62d44`）のIAM権限を確認：オーナー権限はまだ未付与
+
+- `y.mikami@stechco.net` に対するオーナー権限付与の依頼（2026-11-17依頼、11/26時点でも状況変化なしと記録済み）が実際に反映されているか、Cloud Resource Manager APIで直接IAMポリシーを確認した。
+- 確認結果：`y.mikami@stechco.net` には `roles/editor`（編集者）のみが付与されており、**オーナー権限（`roles/owner`）はまだ付与されていない**。`roles/owner` は `company@lifecreatefor.com`（甲側と思われるアカウント）が保持している。
+- つまり、本番FirebaseへのFunctionsデプロイのブロッカーは2026-12-01時点でも未解消。
+- **次のアクション**：甲へオーナー権限付与の対応状況を再確認・催促する。付与され次第、IAM修正 → 本番Functionsデプロイを行う。
+
+#### TestFlight配信：productionビルドを試行 → 非対話モードの制約で失敗
+
+- ユーザーの指示でTestFlight配信（`eas build --profile production --platform ios` → `eas submit --platform ios`）に着手した。
+- `npx eas-cli whoami` でログイン状態（`stechmikami` / `y.mikami@stechco.net`）を確認済み。
+- `eas build --profile production --platform ios` をClaude Code経由のターミナル（Windows、`C:\dev\WellnessID\wellness-app\app`）から2回試みたが、いずれも次のエラーで失敗した：
+  ```
+  Distribution Certificate is not validated for non-interactive builds.
+  Failed to set up credentials.
+  Credentials are not set up. Run this command again in interactive mode.
+  ```
+- **原因**：Claude Code経由のターミナルには対話入力（TTY）が割り当てられないため、証明書検証の対話プロンプトに応答できず、non-interactiveモードとして扱われて失敗する。2026-11-17に判明した `eas-cli credentials` と同じ既知の制約（stdin不可）が、`eas build` のproductionプロファイルでも同様に発生することが新たに分かった。
+- 失敗したビルド試行のたびに `autoIncrement: true` の設定により `buildNumber` が自動でインクリメントされた（1→2→3。`appVersionSource: remote` のためEASサーバー側のカウンタで、ビルド自体は失敗しているのでアプリ内の実害はない）。
+- **次のアクション**：ユーザー自身の端末で `cd C:\dev\WellnessID\wellness-app\app` の上で `npx eas-cli build --profile production --platform ios` を実行し、証明書確認などのプロンプトに応答してもらう必要がある。ビルド成功後、`eas submit --platform ios` も同様の理由で対話式になる可能性が高く、その場合も同様に**ユーザー自身の端末で実行する必要がある**。
+
+#### productionビルドのFirebase環境変数：現状は`wellnessidtest`（テスト環境）を参照
+
+- ユーザーから「ダミー版のFirebaseでも大丈夫か」と質問があったため、`npx eas-cli env:list --environment production` でEASの`production`環境変数を確認した。
+- 確認結果：`EXPO_PUBLIC_FIREBASE_PROJECT_ID=wellnessidtest` など、`production`ビルドプロファイルは現状**テスト用Firebaseプロジェクト（`wellnessidtest`）を参照する設定**になっていることを確認した。本番Firebase（`wellness-id-62d44`）のFunctionsデプロイがオーナー権限待ちで未完了のため、意図的にこの状態になっていると考えられる。
+- **結論**：今回のTestFlight配信（動作確認目的）はこの設定のままで問題ない。ただし、**実際のストア公開前には本番Firebaseプロジェクトの環境変数に切り替える必要がある**（本番Functionsデプロイのブロッカー解消後の対応事項として持ち越し）。
+
+#### TestFlight配信：productionビルド成功 → submitはApp Store Connect側の会社名未設定でブロック
+
+- ユーザー自身の端末で `npx eas-cli build --profile production --platform ios` を実行してもらい、**ビルドは成功した**（`eas build:list` で `status: "FINISHED"` を確認、ビルドID `3c040d7f-5502-4372-9ca2-db29830f66f8`）。これでTestFlight配信用のビルド自体は完成している。
+- 続けて `npx eas-cli submit --platform ios --latest --non-interactive` をClaude Code経由のターミナルから試みたが、次のエラーで失敗した：
+  ```
+  Set ascAppId in the submit profile (eas.json) or re-run this command in interactive mode.
+  ```
+  初回提出のためApp Store Connect側にアプリのリスティングがまだ無く、対話的な作成が必要だったことが原因と判断した。
+- ユーザー自身の端末で対話モードの `npx eas-cli submit --platform ios --latest` を実行してもらったところ、今度は次のエラーで失敗した：
+  ```
+  ✖ Failed to create App Store app WellnessID
+  The provided entity is missing a required attribute - You must provide a value for the attribute 'companyName' with this request
+  Visit https://appstoreconnect.apple.com and resolve any warnings, then try again.
+  ```
+- **原因**：Appleの組織アカウント側で、App Store Connect上にアプリを初めて作成する際に必須となる「Company Name（App Storeに公開表示される会社名）」が未設定のため、アプリのリスティング作成自体が失敗している。EAS/ビルド成果物の問題ではなく、**App Store Connectアカウント側の一回限りの設定不備**。
+- **次のアクション**：
+  1. `appstoreconnect.apple.com` にログインし、「マイApp」の「＋」からBundle ID `net.stechco.wellness` で手動のアプリ作成を試み、Company Name設定のプロンプトに対応してもらう（**ユーザー自身の操作**）。
+  2. 現在のロール（`App Manager`）ではCompany Nameの設定ができない場合、Account Holder（甲）に設定または一時的な権限付与を依頼する必要がある。これまでのApple Developer Program関連の一連のブロッカー（ロール・証明書アクセス権限）と同系統の、**甲側の対応待ち**になる可能性がある。
+  3. Company Name設定後、`npx eas-cli submit --platform ios --latest` を再実行し、提出が通るか確認する。
+
+#### TestFlight配信：App Store Connect個人用APIキーの発行 → submit成功
+
+- ✅ **Company Name未設定の問題を解消**：ユーザーがApp Store Connect上でアプリ（WellnessID、Bundle ID: `net.stechco.wellness`、ASC App ID: `6841351423`）を手動で作成したことで解消した。
+- 続けて `eas submit --platform ios --latest --non-interactive` を試したところ、今度は次のエラーで失敗した：
+  ```
+  No complete App Store Connect credentials
+  App Store Connect API Keys cannot be set up in --non-interactive mode
+  ```
+- 対話モードでの再提出も試みたが、EASが自動でApp Store Connect APIキー（Team Key）を発行しようとした段階で次のエラーで止まった：
+  ```
+  Failed to create App Store Connect API Key. Apple 403 detected - Access forbidden
+  ```
+- **原因**：Team KeyのAPIキー発行自体にAdmin権限が必要なため、現在のロール（`App Manager`）では発行できない。
+- **対処**：個人用APIキー（Individual Key）の発行に方針を切り替えた。ユーザーのApp Store Connectアカウントで個人用キーが発行でき（もしくは甲から提供を受け）、以下が確定した：
+  - Key ID: `R7VZLA7J8W`
+  - Issuer ID: `4df0316c-e4fb-4782-9d34-eea74708a010`
+  - 秘密鍵ファイル（`.p8`）を `wellness-app/.secrets/AuthKey_R7VZLA7J8W.p8` に配置（`.gitignore` の `*.p8` で除外済みであることを確認済み）
+- `wellness-app/app/eas.json` の `submit.production.ios` に、`ascAppId`（`6841351423`）に加えて以下を設定した：
+  - `ascApiKeyPath`: `../.secrets/AuthKey_R7VZLA7J8W.p8`
+  - `ascApiKeyId`: `R7VZLA7J8W`
+  - `ascApiKeyIssuerId`: `4df0316c-e4fb-4782-9d34-eea74708a010`
+- 改めて `npx eas-cli submit --platform ios --latest --non-interactive` を実行したところ、**✅ 提出に成功**した。ログ上は以下の通り：
+  ```
+  ✔ Submitted your app to Apple App Store Connect!
+  Your binary has been successfully uploaded to App Store Connect!
+  ```
+- ビルドID `3c040d7f-5502-4372-9ca2-db29830f66f8`（buildNumber: 4）がApp Store Connectへアップロードされ、Apple側の処理待ち（通常5〜10分）の状態。処理完了後は `https://appstoreconnect.apple.com/apps/6841351423/testflight/ios` で確認できる。
+- **次のアクション**：
+  1. Apple側の処理完了（メール通知）を待つ。
+  2. 処理完了後、TestFlightで内部テスターとして自分（および必要なメンバー）を追加し、TestFlightアプリ経由でインストールできることを確認する。
+  3. なお、並行して試していた「複数端末へのアドホック（preview）配信」は、新しいiPhoneでのインストールが「Installボタンを押しても反応しない」という問題が未解決のまま保留とした（原因未特定）。TestFlightの方が確実な配布手段として、今後はこちらを優先する。
+
+#### TestFlight配信：内部テスト成功、今後のロードマップを整理
+
+- Apple側の処理完了メールを受領した。警告（ITMS-90725）が1件付いていたが、内容は「iOS 26.5 SDKでビルドされているが、2027年4月以降はiOS 27 SDK / Xcode 27以降が必須になる」という**将来の非互換警告のみ**で、今回の配信自体は成功と明記されていた。
+  - **要メモ（持ち越し事項）**：今すぐの対応は不要だが、**2027年4月までにExpo SDK / Xcodeを更新する必要がある**。
+- ✅ **内部テスト成功**：App Store Connectで内部テストグループを作成し、メンバーを招待した。招待された端末でTestFlightアプリから正常にインストール・起動できることを確認した（ユーザー報告）。これにより、**TestFlight経由での複数端末への配布が確立**した。
+- なお、並行して試していたアドホック（`preview`プロファイル）での複数端末配布は、新しく登録した2台目のiPhoneで「Installボタンを押しても反応しない」原因が特定できないまま**保留中（未解決）**。今後は本件（TestFlight）を優先する運用とする。
+- ユーザーから「今後の流れは本番DBに接続して、商品や口コミを登録してAppleに審査を出す感じになるか」という確認があり、以下のロードマップとして整理した：
+  1. 本番Firebase（`wellness-id-62d44`）のFunctionsデプロイ（オーナー権限付与待ち、**甲対応待ち**。現状のブロッカーは解消していない）
+  2. EASの`production`プロファイルの環境変数を、現状の`wellnessidtest`（テスト用）から本番Firebaseプロジェクトへ切り替える
+  3. 本番Firestoreへの実データ投入（商品・店舗・専門家100件、初期口コミ200〜300件。CLAUDE.md §9の基準通り）
+  4. 楽天ウェブサービス障害の復旧（アプリID受領待ち、**甲対応待ち**。commit `50a49dd`で価格表示を一時停止中）
+  5. ストア掲載情報（スクリーンショット・説明文・プライバシーポリシー等）をApp Store Connectに準備
+  6. `eas submit`で本番ビルドをApp Store Review（正式審査）へ提出
+  7. 審査通過後、一般公開
+- **次のアクション**：上記のうち1と4が甲側対応待ちで止まっている。解消され次第、2→3→5→6の順に進める（ユーザーと確認済み）。
+
+## 2026-12-04
+
+### スコープ変更：Rakuten連携を一旦考慮外とし、Amazonアフィリエイト（PA-API）へ方針転換
+
+- 当初予定の11月リリース目標はスケジュールが変わり超過。超過分の埋め合わせとして、スコープを拡大する方針をユーザーが決定。
+- **方針転換の内容**：
+  1. 楽天ウェブサービスは障害が継続中（commit `50a49dd`で価格表示を一時停止済み）のため、当面は考慮しないものとする。
+  2. 代わりに、Amazon商品データを取得してアフィリエイト化する方向に進める。
+  3. データ取得方式はAmazon公式PA-API（Product Advertising API）を本採用する（ユーザー選択、2026-12-04時点）。
+- **留意事項（ユーザーと確認済みのリスク）**：Amazon PA-APIはAssociates（アソシエイト）審査通過後も「180日以内に3件以上の紹介経由の売上」がないとAPIアクセス権が失効する仕組みがある。本番導入までの運用方針（審査申請タイミング、売上要件を満たすまでの代替データ取得手段など）は今後詰める必要がある。
+- **影響を受ける既存実装**（次回着手時の参照用）：
+  - `functions/src/price/updateRakutenPrices.ts`（楽天価格更新Functions）
+  - `app/src/components/item/ExternalLinks.tsx`（外部リンク表示）
+  - `app/src/types/item.ts`, `app/src/types/review.ts`（楽天関連の型）
+  - `app/src/lib/labels.ts`（表示ラベル）
+  - `scripts/seed/master.mts`, `scripts/seed/aggregate.mts`, `scripts/seed/generate.mts`（シードデータ生成）
+  - `CLAUDE.md`（商品データ基準の記述）
+- **次のアクション**：Amazon連携の技術設計（PA-API申請要件、データモデル変更、UI変更範囲）を次回以降に詰める。本番Firebase・楽天復旧待ちだった旧ロードマップ（2026-12-01記載）の項目3・4は、本件により見直しが必要。
+
+#### 訂正：PA-APIではなくCreators API、かつ商品掲載自体は追加実装なしで可能と判明
+
+- 前回記録した「データ取得方式はAmazon公式PA-APIを本採用」は誤り。調査の結果、**Amazon公式のProduct Advertising API（PA-API）v5は2026年4〜5月頃に廃止され、後継の「Creators API」に置き換わっている**ことが判明した（旧キー・旧パラメータ名は無効）。
+- さらに、Creators APIの公式登録条件は「既にAssociatesプログラムの承認を受け、かつ適格販売の実績（referred qualified sales）があること」。リリース直後で実績のないアプリは、そもそも登録できない（鶏と卵の関係）。SiteStripeの画像取得機能も2023年末に廃止済みで、スクレイピングは規約違反のためAmazon公式データの自動取得は当面不可能。
+- 一方で、既存コード（`app/src/types/item.ts` の `ExternalLinks.amazon` / `app/src/components/item/ExternalLinks.tsx`）は元々「Amazonはリンクのみ、価格は持たない」設計になっており、**これは今回判明したCreators APIの制約と結果的に整合していた**。
+- **結論**：商品掲載自体（Amazonへのアフィリエイトリンク付き商品をアプリに載せること）は、追加の技術実装なしで今すぐ可能。運営がこれまで通り商品データ（名前・ブランド・独自画像・カテゴリ等）を手入力し、`externalLinks.amazon` にAmazonアソシエイトのテキストリンク（ASIN＋タグ）を設定するだけでよい。
+- **今後のフェーズ分け**：
+  1. **フェーズ1（今すぐ）**：Amazonアソシエイト・プログラムに申請（売上実績は審査条件ではない）。承認後、商品ごとに手動でテキストリンクを生成し、運営が手入力でFirestoreに登録。価格・画像の自動取得はしない。収益化は目的とせず、まずは商品ラインナップの拡充を優先する。
+  2. **フェーズ2（実績が貯まった後）**：フェーズ1の運用で実際に紹介経由の適格販売が一定数貯まったら、Creators APIへの登録をContact Usフォームから申請。承認されれば、価格・在庫・画像の自動取得（`updateRakutenPrices.ts`と同様のFunction）を追加検討する。
+- **注意点**：Amazonアソシエイト規約では「本人・家族による自己購入」は適格販売に算入されない。フェーズ1中に実際の外部ユーザーによる購入が一定数発生しないと、180日以内の実績要件を満たせずAssociatesアカウント自体が打ち切られるリスクが残る（モチベーションが収益化でなくても、この要件自体は免除されない）。
+
+#### アフィリエイト開示表示を実装
+
+- `ExternalLinks.tsx` に、Amazon・楽天のリンクがあるとき常時表示する開示文（「※ Amazon・楽天のリンクからの購入により、当サービスに紹介料が入る場合があります。」）を追加した。文言は暫定で、Amazonアソシエイト承認後に指定文言があれば差し替える。
+- `CLAUDE.md §7.5` に開示表示の方針を明文化した。
+- 利用規約・プライバシーポリシーの本文（`signup.tsx` のTODOの通り未着手、M2の法務確認待ち）を書く際は、この開示文言も含めるようTODOコメントに追記した。

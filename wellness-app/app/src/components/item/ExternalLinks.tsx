@@ -6,7 +6,9 @@
  * - 専門家     → 所属店舗（アプリ内の詳細）／ 公式サイト
  *
  * 【規約】Linking.openURL を使う。アプリ内予約・アプリ内決済は作らない。
- * ⚠️ 人が必ずレビューする箇所（CLAUDE.md §9）：開く URL が正しいか、アフィリエイトの表示が必要ないか。
+ * 【アフィリエイト開示】Amazon・楽天のリンクがあるとき、下に開示文を常時表示する（暫定文言。
+ * Amazonアソシエイト承認後、指定文言があれば差し替える）。
+ * ⚠️ 人が必ずレビューする箇所（CLAUDE.md §9）：開く URL が正しいか、開示文言が最新か。
  */
 
 import { Link } from 'expo-router';
@@ -72,6 +74,7 @@ interface Props {
 
 export function ExternalLinks({ item, service, pro, belongsToName }: Props) {
   const buttons = buttonsFor(item, service);
+  const hasAffiliateLink = buttons.some((b) => b.key === 'amazon' || b.key === 'rakuten');
   return (
     <View style={styles.wrap}>
       {pro?.belongsToItemId && (
@@ -96,6 +99,11 @@ export function ExternalLinks({ item, service, pro, belongsToName }: Props) {
             </Pressable>
           ))}
         </View>
+      )}
+      {hasAffiliateLink && (
+        <Text style={styles.disclosure}>
+          ※ Amazon・楽天のリンクからの購入により、当サービスに紹介料が入る場合があります。
+        </Text>
       )}
     </View>
   );
@@ -129,6 +137,10 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   sub: {
+    ...typography.caption,
+    color: colors.inkMuted,
+  },
+  disclosure: {
     ...typography.caption,
     color: colors.inkMuted,
   },

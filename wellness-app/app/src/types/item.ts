@@ -77,7 +77,9 @@ export interface Item {
   price?: number;
   /**
    * 商品：楽天市場での価格（円・税込）。Functions の updateRakutenPrices が毎日書く。
-   * Amazon の価格は持たない（PA-API は販売実績が条件で使えず、スクレイピングは規約違反のため、リンクのみにする）。
+   * Amazon の価格は持たない（Amazon Creators API（旧PA-API）は登録に適格販売の実績が
+   * 条件のため、実績のないリリース直後は登録できず、スクレイピングも規約違反のため、
+   * 当面はリンクのみにする。実績が貯まり登録できた段階で、価格取得の追加を検討する）。
    */
   rakutenPrice?: number;
   /** rakutenPrice を最後に確認した日時。画面に「最終確認」として必ず併記する。 */
