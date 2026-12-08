@@ -384,3 +384,27 @@ Apple Developer Program待ちとは独立して進められる作業として着
 3. 利用規約・プライバシーポリシーの本文ドラフト作成（M2法務確認に出せる形まで）。アフィリエイト開示文言を含める
 
 **次のアクション**：上記1〜3のどれから着手するかは未決定。甲からのIAM対応連絡と並行して進められる。
+
+#### 本番Firebase（wellness-id-62d44）のIAM権限：案2（個別ロール付与）で対応完了を確認
+
+- 甲が依頼文の**案2**（`y.mikami@stechco.net`へのオーナー権限付与ではなく、`603965136087-compute@developer.gserviceaccount.com`への`Storage Object Viewer`ロール個別付与）で対応済み（2026-12-04）。
+- ユーザーがCloud ConsoleのIAM画面で確認：`603965136087-compute@developer.gserviceaccount.com`（Default compute service account）に「Storage オブジェクト閲覧者」（`roles/storage.objectViewer`の日本語表示名）が付与されている。2026-11-17に確認したCloud Buildエラーメッセージ（`You must grant Storage Object Viewer permission to 603965136087-compute@developer.gserviceaccount.com.`）の要求と一致。
+- 補足：このセッションの作業環境ではFirebase CLIの認証が組織ポリシーにより切れており（`invalid_rapt`、再認証は対話式ログインが必要）、Cloud Resource Manager APIでの自動確認ができなかったため、ユーザー自身がCloud Console上で目視確認した。
+- **本番Functionsデプロイ（9関数）はまだ試していない**（ユーザー判断で今回は見送り）。
+- **次のアクション**：次回のタイミングで`firebase deploy --only functions --project wellness-id-62d44`を試す。Cloud Buildのバケットアクセスエラーが解消しているか確認。
+
+#### 本番Functionsデプロイ：1回目の試行 → 新たな権限不足（ビルド工程）を発見
+
+2026-12-04、上記IAM設定確認を受けて実際に`firebase deploy --only functions --project wellness-id-62d44`を実行した。
+
+- **作業環境の前提**：Firebase CLIの認証がこのセッションでは切れていた（組織ポリシーによる定期再認証要求、`invalid_rapt`）。`firebase login --reauth`で表示されたURLをユーザーがブラウザで開いて認証し、認可コードを本セッションに貼ってもらうことで再ログインを完了させた（対話式ログインを人間とAIで分担する形）。
+- **結果**：前回ブロックされていた`gcf-sources`バケットからのソースコード読み取り（Storage Object Viewer権限）は解消し、ソースアップロードまでは成功。しかしその後の「build」ステップ（ビルドしたコンテナイメージをArtifact Registry `asia-northeast1-docker.pkg.dev/wellness-id-62d44/gcf-artifacts/...` に登録する工程）が約1秒で失敗（exitCode 1）。9関数全てで同様に失敗。
+- **診断方法のメモ**：Cloud Build/Cloud LoggingへのAPIアクセス（Node経由でfirebase-tools保存のrefresh tokenをリフレッシュしてアクセストークンを取得し、Cloud Build API / Cloud Logging APIを直接叩く方法。firebase-toolsのclient_id/secretは同OSSパッケージの公開定数）を試したが、ビルドログ本文は取得できなかった。理由はユーザーがCloud Consoleのビルドログ画面を直接確認して判明：**ビルドに使われるサービスアカウント（`603965136087-compute@developer.gserviceaccount.com`）がログ書き込み権限（`logging.logEntries.create`）を持っておらず、ログ自体が一件も書き込まれていなかった**。API経由でも空という結果と整合。
+- **原因の推定**：2021年9月以降に作成されたGCPプロジェクトはDefault compute service accountに自動でEditor権限が付与されない、という既知の制約（`wellnessidtest`で11/17に発覚したランタイム権限不足と同根、ただし今回はビルド工程側）。ビルド工程に必要な権限のうち、今回新たに次の2つの不足が判明：
+  1. **ログ書き込み**（`roles/logging.logWriter`）：ビルドログ書き込みに必須（上記で確定）
+  2. **Artifact Registry 書き込み**（`roles/artifactregistry.writer`）：ビルドイメージの登録に必要と推測（ビルドステップが約1秒で即失敗する挙動から、プッシュ権限不足の典型パターンと判断。ログが取得できなかったため未確定）
+- **対応**：ビルド工程の不足分（ログ書き込み・Artifact Registry書き込み）に加えて、`wellnessidtest`での前例（11/17）から本番でも発生が見込まれるランタイム権限不足を先回りし、まとめて依頼文を作成した（連絡往復を減らすため）：
+  - `603965136087-compute@developer.gserviceaccount.com`：ログ書き込み／Artifact Registry 書き込み／Cloud Datastore User／Firebase Authentication Admin（4ロール）
+  - `wellness-id-62d44@appspot.gserviceaccount.com`（v1トリガー`onUserCreated`が使う可能性が高いSA、`wellnessidtest`と同じ構成を想定）：Cloud Datastore User／Firebase Authentication Admin（2ロール）
+  - 湯本様経由で甲に**送付済み**（2026-12-04）。
+- **次のアクション**：甲からの対応連絡を待ち、付与後に`firebase deploy --only functions --project wellness-id-62d44`を再試行する。

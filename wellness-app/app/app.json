@@ -14,7 +14,8 @@
       "infoPlist": {
         "CFBundleDisplayName": "WellnessID",
         "NSPhotoLibraryUsageDescription": "口コミに添付する写真を選択するために使用します。",
-        "NSCameraUsageDescription": "口コミに添付する写真を撮影するために使用します。"
+        "NSCameraUsageDescription": "口コミに添付する写真を撮影するために使用します。",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
