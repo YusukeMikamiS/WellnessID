@@ -408,3 +408,21 @@ Apple Developer Program待ちとは独立して進められる作業として着
   - `wellness-id-62d44@appspot.gserviceaccount.com`（v1トリガー`onUserCreated`が使う可能性が高いSA、`wellnessidtest`と同じ構成を想定）：Cloud Datastore User／Firebase Authentication Admin（2ロール）
   - 湯本様経由で甲に**送付済み**（2026-12-04）。
 - **次のアクション**：甲からの対応連絡を待ち、付与後に`firebase deploy --only functions --project wellness-id-62d44`を再試行する。
+
+## 2026-12-08
+
+### 本番Functionsデプロイ：2回目の試行 → 9関数中6関数が成功、新たな課題2件を発見
+
+甲が上記4ロール＋2ロールの権限追加に対応済みとの報告を受け、`firebase deploy --only functions --project wellness-id-62d44`を再試行した（作業環境のFirebase CLI認証が`invalid_rapt`で切れていたため、`firebase login --reauth`で再ログインしてから実施）。
+
+- **結果**：前回ブロックされていたビルド工程（ソース読み取り・ログ書き込み・Artifact Registry書き込み）は解消し、`postReview` / `deleteReview` / `reportReview` / `deleteAccount` / `rebuildRankings` / `toggleLike` の6関数は正常にデプロイされた。
+- **❌ 新たな課題1：`onUserCreated`（v1トリガー）が `Firebase Auth is not enabled in the project` で失敗**。本番プロジェクトでFirebase Authentication自体がまだ有効化されていないことが判明（Firebase Console上での手動有効化が必要。IAM権限の話ではないため、ユーザー自身の操作待ち）。
+- **❌ 新たな課題2：`dailyRakutenPrices` / `weeklyRankings`（スケジュール実行関数）が `Failed to set the IAM Policy on the Service` で失敗**。`--debug`ログで原因を特定：`y.mikami@stechco.net`に**Cloud Run側のIAMポリシー設定権限（`run.services.setIamPolicy`）が無い**ため、`403 PERMISSION_DENIED`。これは2026-12-04に依頼した「サービスアカウントへの権限付与」とは別軸（デプロイを実行する人間のアカウント自身の権限）の不足で、スケジュール実行関数を本番で初めてデプロイしたことで新たに顕在化した。
+  - 対応として`roles/run.admin`（Cloud Run 管理者）の追加付与を依頼する文面を作成し、技術用語を避けた平易な表現に修正した上でユーザーが**湯本様経由で甲に送付予定**。
+- **成功した6関数についても、invoker設定（`allUsers`）が効いていない可能性が判明**：ブラウザで`https://asia-northeast1-wellness-id-62d44.cloudfunctions.net/postReview`を開いて確認したところ、`Error: Forbidden Your client does not have permission...`（Googleフロントエンドのエラー＝IAMレベルの拒否）が返った。原因は`wellnessidtest`で2026-10-13に発見済みの既知のfirebase-toolsの挙動（「更新デプロイ」時はCallable Functionsのinvoker設定を再適用する処理が走らない）と同根と判断。6関数とも同じ経路（`updating`）でデププロイされているため、同様の状態と推測される。
+  - **対処方針**：`roles/run.admin`付与後、`firebase functions:delete`で6関数を一旦削除し`firebase deploy`で再作成する（10/13と同じ手順。ステートレスなのでデータ影響なし）。再作成時はcreate経路を通るため、権限さえあればinvoker設定が正しく適用される見込み。
+- **次のアクション**：
+  1. 甲からの`roles/run.admin`付与の対応連絡を待つ
+  2. 付与後：6関数（postReview/deleteReview/reportReview/deleteAccount/rebuildRankings/toggleLike）を削除→再作成し、invoker設定を確認
+  3. 付与後：`dailyRakutenPrices`/`weeklyRankings`を含めてデプロイ再試行
+  4. 並行して、ユーザー自身がFirebase Console（`https://console.firebase.google.com/project/wellness-id-62d44/authentication`）でAuthenticationを有効化（メール/パスワードプロバイダ）すれば、`onUserCreated`のデプロイも試行可能
