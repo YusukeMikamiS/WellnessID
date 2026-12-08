@@ -426,3 +426,14 @@ Apple Developer Program待ちとは独立して進められる作業として着
   2. 付与後：6関数（postReview/deleteReview/reportReview/deleteAccount/rebuildRankings/toggleLike）を削除→再作成し、invoker設定を確認
   3. 付与後：`dailyRakutenPrices`/`weeklyRankings`を含めてデプロイ再試行
   4. 並行して、ユーザー自身がFirebase Console（`https://console.firebase.google.com/project/wellness-id-62d44/authentication`）でAuthenticationを有効化（メール/パスワードプロバイダ）すれば、`onUserCreated`のデプロイも試行可能
+
+### `onUserCreated`のデプロイ成功、9関数中7関数が完了
+
+- ユーザーがFirebase Consoleで本番プロジェクトのAuthentication（メール/パスワード）を有効化。
+- `firebase deploy --only functions:onUserCreated --project wellness-id-62d44`を実行し、成功した。これで9関数中7関数（`onUserCreated`含む）のデプロイが完了。
+- **残り2関数**（`dailyRakutenPrices` / `weeklyRankings`）は引き続き`roles/run.admin`権限待ち。
+
+### Artifact Registryのクリーンアップポリシーを設定
+
+- デプロイ時の警告（コンテナイメージ蓄積によるストレージ課金の可能性）に対応し、`firebase functions:artifacts:setpolicy --location asia-northeast1 --days 1 --force --project wellness-id-62d44`を実行。
+- 1日経過した古いコンテナイメージを自動削除する設定が完了（無料枠厳守のため、最も短い保持期間を選択）。
