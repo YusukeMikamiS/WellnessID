@@ -433,6 +433,17 @@ Apple Developer Program待ちとは独立して進められる作業として着
 - `firebase deploy --only functions:onUserCreated --project wellness-id-62d44`を実行し、成功した。これで9関数中7関数（`onUserCreated`含む）のデプロイが完了。
 - **残り2関数**（`dailyRakutenPrices` / `weeklyRankings`）は引き続き`roles/run.admin`権限待ち。
 
+### 楽天ウェブサービス（`webservice.rakuten.co.jp`）障害の調査：引き続き甲でも乙でも申請不可と確認
+
+commit `50a49dd`（11/30）で「楽天商品検索APIが長期間ダウンしている」として価格表示を一時停止していた件について、「こちら側（ネットワーク等）の問題ではないか」「甲ではなくこちらで先に確認・申請を試すべきではないか」という指摘を受け、改めて調査した。
+
+- **`webservice.rakuten.co.jp`は現在も503**（トップページ・`/news/`で確認。Serverヘッダーが`AkamaiNetStorage`でETagが2021年のまま固定＝CDN配信側が止まっている様子）。楽天からの公式な障害告知は見当たらない。
+- **新規アプリID申請ページ（`https://webservice.rakuten.co.jp/app/create`）自体も503**で確認。ログイン前の画面すら表示されない。つまり**甲のアカウントでも乙のアカウントでも、現状は誰であっても新規申請ができない状態**であることを確認した（名義の問題ではなく、サイト全体の障害によるもの）。
+- 一方、実際の商品検索API本体（`app.rakuten.co.jp/services/api/IchibaItem/Search/...`、`functions/src/price/updateRakutenPrices.ts`が使用しているエンドポイント）へのテストリクエストは正常に応答（400＝パラメータエラーだが疎通あり）。申請ポータルとAPI本体は別経路の可能性。
+- **新たな懸念（未確認・第三者情報ベース）**：2026年に楽天API基盤が刷新され、接続先ドメインが`app.rakuten.co.jp`→`openapi.rakuten.co.jp`に、アプリID形式も数字からUUIDに変わり、旧形式は2026年5月頃に廃止されたとする情報があった。事実なら、サイト復旧後にアプリIDを取得できても、**既存コード（`updateRakutenPrices.ts`のエンドポイント・ID形式）は現行の公式仕様に合わせて作り直しが必要になる可能性**がある。公式一次情報（`developers.rakuten.co.jp`）には到達できず未確認。
+- **結論**：2026-12-04に決定した「楽天は当面考慮外、Amazonアフィリエイトへ注力」という方針は妥当だったと言える。
+- **次のアクション**：楽天側のサイト復旧を待つ以外に打つ手はない。復旧を確認できたら、申請を進める前に、まず`openapi.rakuten.co.jp`系の現行API仕様（エンドポイント・認証方式・ID形式）を公式ドキュメントで確認し直す。
+
 ### Artifact Registryのクリーンアップポリシーを設定
 
 - デプロイ時の警告（コンテナイメージ蓄積によるストレージ課金の可能性）に対応し、`firebase functions:artifacts:setpolicy --location asia-northeast1 --days 1 --force --project wellness-id-62d44`を実行。
