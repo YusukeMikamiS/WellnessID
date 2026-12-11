@@ -12,7 +12,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { discover, onboard, review } from '@/api';
@@ -20,6 +20,7 @@ import { ExternalLinks } from '@/components/item/ExternalLinks';
 import { FavoriteButton } from '@/components/item/FavoriteButton';
 import { StarDistribution } from '@/components/item/StarDistribution';
 import { ReviewCard, toReviewCardData } from '@/components/review/ReviewCard';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { Badge } from '@/components/ui/Badge';
 import { QueryState } from '@/components/ui/QueryState';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -95,7 +96,7 @@ export default function ItemScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
       >
         <View style={styles.hero}>
-          <Text style={styles.heroEmoji}>{category?.emoji ?? '・'}</Text>
+          <AppIcon set="category" id={item.categoryId} size={80} />
         </View>
 
         <View style={styles.headline}>
@@ -114,7 +115,7 @@ export default function ItemScreen() {
               <>
                 <Stars score={item.avgScore} size={18} />
                 <Text style={styles.sample}>
-                  口コミ {sampleLabel(item.reviewCount, item.solicitedCount).replace('n=', '')}
+                  {sampleLabel(item.reviewCount, item.solicitedCount)}
                 </Text>
               </>
             ) : (
@@ -150,9 +151,12 @@ export default function ItemScreen() {
                 <Link
                   key={c.id}
                   href={{ pathname: '/discover/concern/[id]', params: { id: c.id } }}
-                  style={styles.chip}
+                  asChild
                 >
-                  {c.emoji} {c.name}
+                  <Pressable style={styles.chip}>
+                    <AppIcon set="concern" id={c.id} size={18} />
+                    <Text style={styles.chipText}>{c.name}</Text>
+                  </Pressable>
                 </Link>
               ))}
             </View>
@@ -248,9 +252,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroEmoji: {
-    fontSize: 64,
-  },
   headline: {
     gap: spacing.xs,
   },
@@ -319,8 +320,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    ...typography.bodySm,
-    color: colors.ink,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderWidth: StyleSheet.hairlineWidth,
@@ -328,6 +330,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     overflow: 'hidden',
+  },
+  chipText: {
+    ...typography.bodySm,
+    color: colors.ink,
   },
   reviews: {
     gap: spacing.md,

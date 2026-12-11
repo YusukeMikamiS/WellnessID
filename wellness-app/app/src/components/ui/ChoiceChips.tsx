@@ -8,8 +8,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
+import { AppIcon, type AppIconSet } from './AppIcon';
+
 interface Props<T extends string> {
-  options: readonly { value: T; label: string; emoji?: string }[];
+  /** icon：ラベルの左に出すアイコン（悩み・目的の選択では悩みタグのアイコン） */
+  options: readonly { value: T; label: string; icon?: { set: AppIconSet; id: string } }[];
   selected: readonly T[];
   onChange: (selected: T[]) => void;
   multiple?: boolean;
@@ -41,7 +44,9 @@ export function ChoiceChips<T extends string>({
             accessibilityState={{ checked: on }}
             style={[styles.chip, grid && styles.gridChip, on && styles.on]}
           >
-            {option.emoji != null && <Text style={styles.emoji}>{option.emoji}</Text>}
+            {option.icon != null && (
+              <AppIcon set={option.icon.set} id={option.icon.id} size={22} />
+            )}
             <Text style={[styles.label, on && styles.onLabel]} numberOfLines={2}>
               {option.label}
             </Text>
@@ -78,9 +83,6 @@ const styles = StyleSheet.create({
   on: {
     backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
-  },
-  emoji: {
-    fontSize: 18,
   },
   label: {
     ...typography.bodySm,

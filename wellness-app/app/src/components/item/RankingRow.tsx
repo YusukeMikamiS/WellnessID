@@ -14,6 +14,7 @@ import { sampleLabel, KIND_LABELS } from '@/lib/labels';
 import { colors, kindColors, radius, semantic, spacing, typography } from '@/theme/tokens';
 import { type Item, OPERATOR_OWNED_BADGE } from '@/types';
 
+import { AppIcon } from '../ui/AppIcon';
 import { Badge } from '../ui/Badge';
 import { Stars } from '../ui/Stars';
 
@@ -21,8 +22,6 @@ interface Props {
   /** 順位。省略すると順位の列を出さない（口コミが少なく順位を付けないもの） */
   rank?: number;
   item: Item;
-  /** 画像がないときに出す絵文字（カテゴリの絵文字） */
-  emoji: string;
   score: number;
   n: number;
   solicitedN: number;
@@ -34,7 +33,7 @@ interface Props {
 
 const RANK_COLORS = [colors.primary, colors.inkMuted, colors.ink];
 
-export function RankingRow({ rank, item, emoji, score, n, solicitedN, near, last }: Props) {
+export function RankingRow({ rank, item, score, n, solicitedN, near, last }: Props) {
   const kind = kindColors[item.kind];
   const rankColor = rank != null ? RANK_COLORS[rank - 1] : undefined;
   return (
@@ -52,8 +51,9 @@ export function RankingRow({ rank, item, emoji, score, n, solicitedN, near, last
             <Text style={styles.rankPlain}>{rank}</Text>
           ))}
 
+        {/* 画像がないので、カテゴリのアイコンを出す */}
         <View style={styles.thumb}>
-          <Text style={styles.thumbEmoji}>{emoji}</Text>
+          <AppIcon set="category" id={item.categoryId} size={30} />
         </View>
 
         <View style={styles.body}>
@@ -132,9 +132,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  thumbEmoji: {
-    fontSize: 24,
   },
   body: {
     flex: 1,

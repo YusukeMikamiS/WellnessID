@@ -10,7 +10,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { type CohortKey, cohortKey, type DraftProfile, type UserProfile } from '@/types';
+import {
+  type CohortKey,
+  cohortKey,
+  type DraftProfile,
+  type EpochMillis,
+  type UserProfile,
+} from '@/types';
+
+/** ホームの「最近どうですか？」を出し直す間隔（90日） */
+const CONCERN_GREETING_INTERVAL_MS = 1000 * 60 * 60 * 24 * 90;
 
 interface ProfileState {
   profile: DraftProfile | null;
@@ -18,6 +27,9 @@ interface ProfileState {
   /** スプラッシュ（初回起動の案内）を見たか。初回だけスプラッシュ → オンボーディングへ進める */
   introSeen: boolean;
   markIntroSeen: () => void;
+  /** ホームの見出し「最近どうですか？」を最後に出した時刻。毎回出すとしつこいので間隔を空ける */
+  concernPromptLastShownAt: EpochMillis | null;
+  markConcernPromptShown: () => void;
   /** 端末からの読み込みが終わったか（終わるまでは「未入力」と区別できない） */
   hydrated: boolean;
 }
@@ -29,12 +41,18 @@ export const useProfileStore = create<ProfileState>()(
       setProfile: (profile) => set({ profile }),
       introSeen: false,
       markIntroSeen: () => set({ introSeen: true }),
+      concernPromptLastShownAt: null,
+      markConcernPromptShown: () => set({ concernPromptLastShownAt: Date.now() }),
       hydrated: false,
     }),
     {
       name: 'wellnessid.profile',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ profile: state.profile, introSeen: state.introSeen }),
+      partialize: (state) => ({
+        profile: state.profile,
+        introSeen: state.introSeen,
+        concernPromptLastShownAt: state.concernPromptLastShownAt,
+      }),
       onRehydrateStorage: () => () => useProfileStore.setState({ hydrated: true }),
     },
   ),
@@ -44,6 +62,12 @@ export const useProfileStore = create<ProfileState>()(
 export function profileCohort(profile: DraftProfile | null): CohortKey | null {
   if (!profile?.ageBand || !profile.gender) return null;
   return cohortKey(profile.ageBand, profile.gender);
+}
+
+/** 「最近どうですか？」を出すか。初回と、前回から90日以上たったときだけ true */
+export function shouldShowConcernGreeting(lastShownAt: EpochMillis | null): boolean {
+  if (lastShownAt == null) return true;
+  return Date.now() - lastShownAt >= CONCERN_GREETING_INTERVAL_MS;
 }
 
 /** 会員登録に必要な項目（悩み・年代・性別・運動頻度）がそろっていれば UserProfile を返す */

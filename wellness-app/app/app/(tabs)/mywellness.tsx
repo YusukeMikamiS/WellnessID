@@ -18,6 +18,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { discover, favorite, onboard, review } from '@/api';
 import { RankingRow } from '@/components/item/RankingRow';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { Badge } from '@/components/ui/Badge';
 import { QueryState } from '@/components/ui/QueryState';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -122,7 +123,6 @@ function Member() {
   const user = useSession((s) => s.user);
   const profile = useProfileStore((s) => s.profile);
   const concerns = useQuery(onboard.concernsQuery);
-  const categories = useQuery(discover.categoriesQuery);
   const mine = useQuery({ ...review.myReviewsQuery(user?.uid ?? ''), enabled: user != null });
   const reviews = mine.data ?? [];
   const favorites = useQuery({
@@ -155,8 +155,6 @@ function Member() {
   const stopped = reviews.filter((r) => !r.ongoing);
   const totalMonths = reviews.reduce((sum, r) => sum + r.months, 0);
   const totalLikes = reviews.reduce((sum, r) => sum + r.likeCount, 0);
-  const emojiOf = (item: Item | undefined) =>
-    (item && categories.data?.get(item.categoryId)?.emoji) ?? '・';
 
   return (
     <>
@@ -172,12 +170,13 @@ function Member() {
 
       <View style={styles.goals}>
         {goals.map((g) => (
-          <Badge
-            key={g.id}
-            label={`${g.emoji} ${g.name}`}
-            fg={colors.primaryStrong}
-            bg={colors.primarySoft}
-          />
+          // アイコンを並べるため Badge ではなく、Badge と同じ見た目のラベルを組む
+          <View key={g.id} style={styles.goal}>
+            <AppIcon set="concern" id={g.id} size={14} />
+            <Text style={styles.goalText} numberOfLines={1}>
+              {g.name}
+            </Text>
+          </View>
         ))}
         <Link href="/onboarding" style={styles.link}>
           目的を編集 ›
@@ -211,14 +210,14 @@ function Member() {
       {ongoing.length > 0 && (
         <View>
           <SectionHeader title="いま続けているもの" note="ウェルネスの記録" />
-          <RecordList reviews={ongoing} items={items.data} emojiOf={emojiOf} />
+          <RecordList reviews={ongoing} items={items.data} />
         </View>
       )}
 
       {stopped.length > 0 && (
         <View>
           <SectionHeader title="やめたもの" note="これも記録として残ります" />
-          <RecordList reviews={stopped} items={items.data} emojiOf={emojiOf} />
+          <RecordList reviews={stopped} items={items.data} />
         </View>
       )}
 
@@ -230,7 +229,6 @@ function Member() {
               <RankingRow
                 key={item.id}
                 item={item}
-                emoji={emojiOf(item)}
                 score={item.avgScore}
                 n={item.reviewCount}
                 solicitedN={item.solicitedCount}
@@ -259,11 +257,9 @@ function Member() {
 function RecordList({
   reviews,
   items,
-  emojiOf,
 }: {
   reviews: Review[];
   items: Map<string, Item> | undefined;
-  emojiOf: (item: Item | undefined) => string;
 }) {
   return (
     <View style={styles.list}>
@@ -280,7 +276,7 @@ function RecordList({
               style={StyleSheet.flatten([styles.row, i < reviews.length - 1 && styles.divider])}
             >
               <View style={styles.thumb}>
-                <Text style={styles.thumbEmoji}>{emojiOf(item)}</Text>
+                <AppIcon set="category" id={item?.categoryId} size={26} />
               </View>
               <View style={styles.rowBody}>
                 <View style={styles.rowMeta}>
@@ -445,6 +441,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
+  // Badge（ui/Badge.tsx）と同じ寸法・配色
+  goal: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radius.sm,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  goalText: {
+    ...typography.caption,
+    color: colors.primaryStrong,
+  },
   link: {
     ...typography.bodySm,
     fontFamily: fontFamily.bodyBold,
@@ -515,9 +525,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  thumbEmoji: {
-    fontSize: 20,
   },
   rowBody: {
     flex: 1,

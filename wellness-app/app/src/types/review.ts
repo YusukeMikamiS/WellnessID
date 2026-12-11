@@ -50,7 +50,7 @@ export type DiscoverySource = (typeof DISCOVERY_SOURCES)[number];
  * 'affiliated' と、甲の自社商品（Item.operatorOwned）への 'requested' は「PR」を明記したラベルにする。
  * ラベルは小さい文字や背景と同化する色にしない。ラベルだけで意味が分かる文言にし、タップの説明は補足にとどめる。
  * ランキング・平均点には含めるが、内訳（solicitedN）を常に併記する。
- * 例：「n=12（うち依頼・関係者 8）」
+ * 例：「口コミ12件（うち依頼・関係者8件）」
  *
  * 表示の文言は M2（10/10）の法務確認で最終確認すること。
  */

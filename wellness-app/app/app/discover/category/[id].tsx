@@ -67,7 +67,7 @@ export default function CategoryScreen() {
         )}
         <View style={styles.grid}>
           {sorted.map((item) => (
-            <ItemCard key={item.id} item={item} emoji={category?.emoji ?? '・'} />
+            <ItemCard key={item.id} item={item} />
           ))}
         </View>
       </ScrollView>

@@ -9,7 +9,7 @@
 
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   AGE_BAND_LABELS,
@@ -23,6 +23,7 @@ import {
 import { colors, kindColors, radius, semantic, spacing, typography } from '@/theme/tokens';
 import type { Item, Review, ReviewIndexEntry } from '@/types';
 
+import { AppIcon } from '../ui/AppIcon';
 import { Badge } from '../ui/Badge';
 import { Stars } from '../ui/Stars';
 
@@ -42,8 +43,8 @@ export function toReviewCardData(review: Review, item: Item): ReviewCardData {
 
 interface Props {
   review: ReviewCardData;
-  /** 対象アイテムの絵文字（カテゴリの絵文字） */
-  itemEmoji?: string;
+  /** 対象アイテムのカテゴリ ID（アイテム名の左にカテゴリのアイコンを出す） */
+  itemCategoryId?: string | undefined;
   /** 悩みタグの ID → 表示名 */
   goalName: (concernId: string) => string;
   /** 自分と同じコホートの投稿者か */
@@ -73,7 +74,7 @@ function avatarColor(seed: string) {
 
 export function ReviewCard({
   review,
-  itemEmoji,
+  itemCategoryId,
   goalName,
   near,
   showItem = true,
@@ -113,13 +114,13 @@ export function ReviewCard({
       </View>
 
       {showItem && (
-        <Link
-          href={{ pathname: '/discover/item/[id]', params: { id: review.itemId } }}
-          style={styles.item}
-          numberOfLines={1}
-        >
-          {itemEmoji ? `${itemEmoji} ` : ''}
-          {review.itemName} ›
+        <Link href={{ pathname: '/discover/item/[id]', params: { id: review.itemId } }} asChild>
+          <Pressable style={styles.itemRow}>
+            <AppIcon set="category" id={itemCategoryId} size={16} />
+            <Text style={styles.item} numberOfLines={1}>
+              {review.itemName} ›
+            </Text>
+          </Pressable>
         </Link>
       )}
 
@@ -275,9 +276,15 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.inkMuted,
   },
+  itemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   item: {
     ...typography.bodySm,
     color: colors.primary,
+    flexShrink: 1,
   },
   facts: {
     backgroundColor: colors.bg,

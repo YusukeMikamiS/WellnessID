@@ -7,7 +7,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { BottomTabBarHeightContext } from 'expo-router/tabs';
-import { useContext, useState } from 'react';
+import { type ComponentProps, useContext, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
 import { onboard } from '@/api';
@@ -56,11 +56,12 @@ export default function RankingScreen() {
   const [scope, setScope] = useState<Scope>('overall');
   const concerns = useQuery(onboard.concernsQuery);
 
-  const scopeOptions: { value: Scope; label: string }[] = [
+  const scopeOptions: ComponentProps<typeof FilterChips<Scope>>['options'] = [
     ...KIND_SCOPES,
     ...(concerns.data ?? []).map((c) => ({
       value: `concern:${c.id}` as Scope,
-      label: `${c.emoji} ${c.name}`,
+      label: c.name,
+      icon: { set: 'concern' as const, id: c.id },
     })),
   ];
 

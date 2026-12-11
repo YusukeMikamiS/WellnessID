@@ -7,8 +7,11 @@ import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 
+import { AppIcon, type AppIconSet } from './AppIcon';
+
 interface Props<T extends string> {
-  options: readonly { value: T; label: string }[];
+  /** icon：ラベルの左に出すアイコン（ランキングの悩み別チップなど） */
+  options: readonly { value: T; label: string; icon?: { set: AppIconSet; id: string } }[];
   value: T;
   onChange: (value: T) => void;
 }
@@ -31,6 +34,9 @@ export function FilterChips<T extends string>({ options, value, onChange }: Prop
             accessibilityRole="button"
             accessibilityState={{ selected }}
           >
+            {option.icon != null && (
+              <AppIcon set={option.icon.set} id={option.icon.id} size={18} />
+            )}
             <Text style={[styles.label, selected && styles.selectedLabel]}>{option.label}</Text>
           </Pressable>
         );
@@ -50,6 +56,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderWidth: StyleSheet.hairlineWidth,

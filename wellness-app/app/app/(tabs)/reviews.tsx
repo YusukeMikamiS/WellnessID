@@ -37,7 +37,6 @@ export default function ReviewsScreen() {
 
   const latest = useQuery(review.latestReviewsQuery(FEED_LIMIT));
   const concerns = useQuery(onboard.concernsQuery);
-  const categories = useQuery(discover.categoriesQuery);
   const all = useMemo(
     () => withoutBlocked(latest.data ?? [], blockedUids),
     [latest.data, blockedUids],
@@ -65,10 +64,7 @@ export default function ReviewsScreen() {
   ];
   const shown = all.filter(matchers[filter]);
 
-  const emojiOf = (itemId: string) => {
-    const item = items.data?.get(itemId);
-    return (item && categories.data?.get(item.categoryId)?.emoji) ?? '・';
-  };
+  const categoryIdOf = (itemId: string) => items.data?.get(itemId)?.categoryId;
   const goalName = (id: string) => concerns.data?.find((c) => c.id === id)?.name ?? id;
   const deleteOwn = (itemId: string, reviewId: string) => async () => {
     await review.deleteReview(itemId, reviewId);
@@ -101,7 +97,7 @@ export default function ReviewsScreen() {
           <ReviewCard
             key={r.id}
             review={r}
-            itemEmoji={emojiOf(r.itemId)}
+            itemCategoryId={categoryIdOf(r.itemId)}
             goalName={goalName}
             near={isNear(r)}
             {...(myUid != null && r.uid === myUid && { onDelete: deleteOwn(r.itemId, r.id) })}

@@ -15,6 +15,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { discover } from '@/api';
 import { ConcernChipList } from '@/components/concern/ConcernChipList';
 import { ItemCard } from '@/components/item/ItemCard';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { QueryState } from '@/components/ui/QueryState';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { KIND_LABELS } from '@/lib/labels';
@@ -72,11 +73,7 @@ export default function SearchScreen() {
           )}
           <View style={styles.grid}>
             {hits.map((item) => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                emoji={categories.data?.get(item.categoryId)?.emoji ?? '・'}
-              />
+              <ItemCard key={item.id} item={item} />
             ))}
           </View>
         </View>
@@ -109,7 +106,7 @@ export default function SearchScreen() {
                     asChild
                   >
                     <Pressable style={styles.category}>
-                      <Text style={styles.categoryEmoji}>{c.emoji}</Text>
+                      <AppIcon set="category" id={c.id} size={28} />
                       <Text style={styles.categoryName} numberOfLines={2}>
                         {c.name}
                       </Text>
@@ -191,9 +188,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.md,
     padding: spacing.sm,
-  },
-  categoryEmoji: {
-    fontSize: 22,
   },
   categoryName: {
     ...typography.caption,

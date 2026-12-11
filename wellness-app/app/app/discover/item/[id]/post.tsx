@@ -27,6 +27,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { discover, onboard, review } from '@/api';
 import { StarPicker } from '@/components/review/StarPicker';
+import { AppIcon } from '@/components/ui/AppIcon';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ChoiceChips } from '@/components/ui/ChoiceChips';
@@ -71,7 +72,6 @@ export default function PostReviewScreen() {
   const status = useSession((s) => s.status);
 
   const item = useQuery(discover.itemQuery(id));
-  const categories = useQuery(discover.categoriesQuery);
   const concerns = useQuery(onboard.concernsQuery);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -176,9 +176,7 @@ export default function PostReviewScreen() {
       >
         <View style={styles.target}>
           <View style={styles.thumb}>
-            <Text style={styles.thumbEmoji}>
-              {categories.data?.get(target.categoryId)?.emoji ?? '・'}
-            </Text>
+            <AppIcon set="category" id={target.categoryId} size={28} />
           </View>
           <View style={styles.targetBody}>
             <View style={styles.targetMeta}>
@@ -433,9 +431,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  thumbEmoji: {
-    fontSize: 22,
   },
   targetBody: {
     flex: 1,

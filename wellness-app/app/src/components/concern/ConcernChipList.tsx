@@ -7,10 +7,12 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { concernsQuery } from '@/api/onboard';
 import { colors, radius, spacing, typography } from '@/theme/tokens';
+
+import { AppIcon } from '../ui/AppIcon';
 
 export function ConcernChipList() {
   const { data, isPending, isError, error, refetch } = useQuery(concernsQuery);
@@ -55,11 +57,12 @@ export function ConcernChipList() {
         <Link
           key={concern.id}
           href={{ pathname: '/discover/concern/[id]', params: { id: concern.id } }}
-          style={styles.chip}
+          asChild
         >
-          <Text style={styles.chipText}>
-            {concern.emoji} {concern.name}
-          </Text>
+          <Pressable style={styles.chip}>
+            <AppIcon set="concern" id={concern.id} size={18} />
+            <Text style={styles.chipText}>{concern.name}</Text>
+          </Pressable>
         </Link>
       ))}
     </View>
@@ -73,6 +76,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderWidth: StyleSheet.hairlineWidth,

@@ -28,7 +28,6 @@ export default function ColumnScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const column = useQuery(columnApi.columnQuery(id));
-  const categories = useQuery(discover.categoriesQuery);
   const items = useQuery(discover.itemsByIdsQuery(column.data?.itemIds ?? []));
 
   if (!column.data) {
@@ -82,7 +81,6 @@ export default function ColumnScreen() {
                 <RankingRow
                   key={item.id}
                   item={item}
-                  emoji={categories.data?.get(item.categoryId)?.emoji ?? '・'}
                   score={item.avgScore}
                   n={item.reviewCount}
                   solicitedN={item.solicitedCount}

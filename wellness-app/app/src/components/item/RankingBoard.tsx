@@ -55,7 +55,6 @@ export function RankingBoard({
   const [kind, setKind] = useState<KindFilter>('all');
   const showNear = mode === 'near' && myCohort != null;
 
-  const categories = useQuery(discover.categoriesQuery);
   const overall = useQuery(ranking.rankingQuery(overallPath));
   const cohort = useQuery({
     ...ranking.rankingQuery(cohortPath(myCohort ?? cohortKey('30s', 'm'))),
@@ -83,7 +82,6 @@ export function RankingBoard({
           key={row.entry.itemId}
           {...(withRank && { rank: i + 1 })}
           item={item}
-          emoji={categories.data?.get(item.categoryId)?.emoji ?? '・'}
           score={row.entry.score}
           n={row.entry.n}
           solicitedN={row.entry.solicitedN}

@@ -107,9 +107,9 @@ export function monthsLabel(months: number): string {
   return rest === 0 ? `${years}年` : `${years}年${rest}ヶ月`;
 }
 
-/** 例：「n=12件（うち依頼・関係者 8）」。依頼などが0件なら内訳は出さない（TODO-B） */
+/** 例：「口コミ12件（うち依頼・関係者8件）」。依頼などが0件なら内訳は出さない（TODO-B） */
 export function sampleLabel(n: number, solicitedN: number): string {
-  return solicitedN > 0 ? `n=${n}件（うち依頼・関係者 ${solicitedN}）` : `n=${n}件`;
+  return solicitedN > 0 ? `口コミ${n}件（うち依頼・関係者${solicitedN}件）` : `口コミ${n}件`;
 }
 
 /**

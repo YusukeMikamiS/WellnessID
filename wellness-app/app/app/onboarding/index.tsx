@@ -118,7 +118,11 @@ export default function OnboardingScreen() {
               <ChoiceChips
                 grid
                 multiple
-                options={concerns.data.map((c) => ({ value: c.id, label: c.name, emoji: c.emoji }))}
+                options={concerns.data.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                  icon: { set: 'concern' as const, id: c.id },
+                }))}
                 selected={goals}
                 onChange={setGoals}
               />
@@ -213,7 +217,6 @@ function Result({
   showSignup,
 }: ResultProps) {
   const myCohort = cohortKey(ageBand, gender);
-  const categories = useQuery(discover.categoriesQuery);
   const overall = useQuery(ranking.rankingQuery(rankingPaths.overall()));
   const cohort = useQuery(ranking.rankingQuery(rankingPaths.cohort(myCohort, scopeKeys.overall())));
 
@@ -251,7 +254,6 @@ function Result({
                 key={item.id}
                 rank={i + 1}
                 item={item}
-                emoji={categories.data?.get(item.categoryId)?.emoji ?? '・'}
                 score={row.entry.score}
                 n={row.entry.n}
                 solicitedN={row.entry.solicitedN}

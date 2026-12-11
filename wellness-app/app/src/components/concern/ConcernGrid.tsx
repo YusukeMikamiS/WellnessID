@@ -1,17 +1,40 @@
 /**
- * 悩み・目的の2列グリッド（ホームの「最近どうですか？」）
- * タップで ⑦ 悩み別ランキングへ。全件は「探す」タブのチップ一覧で見せる。
+ * 悩み・目的の1行の横スクロール（ホームの「最近どうですか？」）
+ * 横一列に並べ、画面に収まらないぶんは横スクロールで見せる。並び順は渡された配列の順のまま。
+ * セルはカテゴリのチップと同じピル型。タップで ⑦ 悩み別ランキングへ。
  */
 
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  type StyleProp,
+  StyleSheet,
+  Text,
+  type ViewStyle,
+} from 'react-native';
 
 import { colors, radius, spacing, typography } from '@/theme/tokens';
 import type { Concern } from '@/types';
 
-export function ConcernGrid({ concerns }: { concerns: readonly Concern[] }) {
+import { AppIcon } from '../ui/AppIcon';
+
+interface Props {
+  concerns: readonly Concern[];
+  /** 外側の ScrollView のスタイル（親の余白を打ち消して画面端まで流すときに使う） */
+  style?: StyleProp<ViewStyle>;
+  /** セル列の内側の余白 */
+  contentContainerStyle?: StyleProp<ViewStyle>;
+}
+
+export function ConcernGrid({ concerns, style, contentContainerStyle }: Props) {
   return (
-    <View style={styles.grid}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={style}
+      contentContainerStyle={[styles.row, contentContainerStyle]}
+    >
       {concerns.map((concern) => (
         <Link
           key={concern.id}
@@ -19,45 +42,42 @@ export function ConcernGrid({ concerns }: { concerns: readonly Concern[] }) {
           asChild
         >
           <Pressable style={styles.cell} testID={`concern-${concern.id}`}>
-            <Text style={styles.emoji}>{concern.emoji}</Text>
-            <Text style={styles.name} numberOfLines={2}>
+            <AppIcon set="concern" id={concern.id} size={22} />
+            <Text style={styles.name} numberOfLines={1}>
               {concern.name}
             </Text>
           </Pressable>
         </Link>
       ))}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  grid: {
+  row: {
+    // 横一列に並べるだけ。セル同士の間隔は詰め気味にする
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: spacing.xs,
+    // セルの高さを揃えて引き伸ばさない（中身に応じた高さのまま縦中央に置く）
+    alignItems: 'center',
   },
   cell: {
-    // 2列：gap の半分ずつ引く
-    width: '48.5%',
-    minHeight: 60,
+    // 悩み名を1行に収めるため、幅は固定せず中身（文字数）に応じて決める（カテゴリのチップと同じ）
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     backgroundColor: colors.surface,
     borderColor: colors.line,
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    // ピル型は両端が半円になるので、アイコン・文字が曲線にかからないよう左右を広めに取る
+    paddingHorizontal: spacing.base,
     paddingVertical: spacing.sm,
-  },
-  emoji: {
-    fontSize: 20,
   },
   name: {
     ...typography.titleMd,
     fontSize: 14,
     lineHeight: 20,
     color: colors.ink,
-    flexShrink: 1,
   },
 });

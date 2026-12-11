@@ -12,17 +12,18 @@ import { KIND_LABELS, priceLabel, sampleLabel } from '@/lib/labels';
 import { colors, elevation, kindColors, radius, spacing, typography } from '@/theme/tokens';
 import { type Item, OPERATOR_OWNED_BADGE } from '@/types';
 
+import { AppIcon } from '../ui/AppIcon';
 import { Badge } from '../ui/Badge';
 import { Stars } from '../ui/Stars';
 
-export function ItemCard({ item, emoji }: { item: Item; emoji: string }) {
+export function ItemCard({ item }: { item: Item }) {
   const kind = kindColors[item.kind];
   const price = priceLabel(item);
   return (
     <Link href={{ pathname: '/discover/item/[id]', params: { id: item.id } }} asChild>
       <Pressable style={StyleSheet.flatten([styles.card, elevation.card])}>
         <View style={styles.thumb}>
-          <Text style={styles.thumbEmoji}>{emoji}</Text>
+          <AppIcon set="category" id={item.categoryId} size={44} />
           <View style={styles.kind}>
             <Badge label={KIND_LABELS[item.kind]} fg={kind.fg} bg={kind.bg} caps />
           </View>
@@ -77,9 +78,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.tint,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  thumbEmoji: {
-    fontSize: 36,
   },
   kind: {
     position: 'absolute',
