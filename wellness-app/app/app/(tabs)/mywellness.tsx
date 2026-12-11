@@ -276,7 +276,7 @@ function RecordList({
               style={StyleSheet.flatten([styles.row, i < reviews.length - 1 && styles.divider])}
             >
               <View style={styles.thumb}>
-                <AppIcon set="category" id={item?.categoryId} size={26} />
+                <AppIcon set="category" id={item?.categoryId} size={32} />
               </View>
               <View style={styles.rowBody}>
                 <View style={styles.rowMeta}>

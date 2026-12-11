@@ -180,10 +180,8 @@ export default function HomeScreen() {
   const nearCount = nearRows.filter((r) => r.near).length;
 
   return (
-    <ScrollView
-      style={styles.root}
-      contentContainerStyle={[styles.content, { paddingBottom: tabBarHeight + spacing.lg }]}
-    >
+    <View style={styles.root}>
+      {/* スクロールの外に置いて、本文がスクロールしても常に上部に残るようにする */}
       <View style={styles.discover}>
         <Link href="/search" asChild>
           <Pressable
@@ -198,72 +196,133 @@ export default function HomeScreen() {
         <CategoryChipRow style={styles.bleedScroller} contentContainerStyle={styles.chipsContent} />
       </View>
 
-      {/* 無料登録の案内（未ログインのときだけ出す） */}
-      {!signedIn && (
-        <Link href="/signup" asChild>
-          <Pressable style={StyleSheet.flatten([styles.banner, elevation.card])}>
-            <View style={styles.bannerBody}>
-              <Text style={styles.bannerTitle}>無料登録で口コミを残す</Text>
-              <Text style={styles.bannerText}>使ったもの・通った場所が MY WELLNESS に残ります</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.primary} />
-          </Pressable>
-        </Link>
-      )}
-
-      <View style={styles.section}>
-        <SectionHeader
-          title={showConcernGreeting ? '最近どうですか？' : '悩み・目的から探す'}
-          action={{ label: 'すべて', href: '/search' }}
-        />
-        <QueryState
-          subject="悩み・目的"
-          isPending={concerns.isPending}
-          error={concerns.error}
-          onRetry={() => void concerns.refetch()}
-        />
-        {concerns.data && (
-          <ConcernGrid
-            concerns={orderedConcerns}
-            style={styles.bleedScroller}
-            contentContainerStyle={styles.chipsContent}
-          />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarHeight + spacing.lg }]}
+      >
+        {/* 無料登録の案内（未ログインのときだけ出す） */}
+        {!signedIn && (
+          <Link href="/signup" asChild>
+            <Pressable style={StyleSheet.flatten([styles.banner, elevation.card])}>
+              <View style={styles.bannerBody}>
+                <Text style={styles.bannerTitle}>無料登録で口コミを残す</Text>
+                <Text style={styles.bannerText}>
+                  使ったもの・通った場所が MY WELLNESS に残ります
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+            </Pressable>
+          </Link>
         )}
-      </View>
 
-      <View style={styles.section}>
-        <SectionHeader
-          title="あなたと近い人が選んだもの"
-          action={{ label: 'もっと見る', href: '/ranking' }}
-        />
-        {profile?.ageBand && profile.gender && cohortRanking.data ? (
-          <Text style={styles.caption}>
-            ● あなたと近い人（{AGE_BAND_LABELS[profile.ageBand]}・{GENDER_LABELS[profile.gender]}
-            ）の口コミ {cohortRanking.data.totalN}件を集計 ／ {nearRows.length}件のうち{nearCount}
-            件は近い人の評価を表示
-            {nearCount < nearRows.length && '（ほかは近い人の口コミが5件未満のため総合評価）'}
-          </Text>
-        ) : (
-          myCohort == null && (
-            <Link href="/onboarding" style={styles.caption}>
-              年代と性別を入れると、あなたと近い人の評価に切り替わります ›
-            </Link>
-          )
-        )}
-        <QueryState
-          subject="ランキング"
-          isPending={overall.isPending || (myCohort != null && cohortRanking.isPending)}
-          error={overall.error ?? cohortRanking.error}
-          onRetry={() => void overall.refetch()}
-        />
-        {nearRows.length > 0 && <View style={styles.list}>{renderRows(nearRows)}</View>}
-      </View>
-
-      {concernRankings.length > 0 && (
         <View style={styles.section}>
           <SectionHeader
-            title="悩み別ランキング"
-            note={hasMyConcernRanking ? 'あなたが選んだ悩みを中心に' : '口コミが多い悩みから'}
+            title={showConcernGreeting ? '最近どうですか？' : '悩み・目的から探す'}
+            action={{ label: 'すべて', href: '/search' }}
+          />
+          <QueryState
+            subject="悩み・目的"
+            isPending={concerns.isPending}
+            error={concerns.error}
+            onRetry={() => void concerns.refetch()}
+          />
+          {concerns.data && (
+            <ConcernGrid
+              concerns={orderedConcerns}
+              style={styles.bleedScroller}
+              contentContainerStyle={styles.chipsContent}
+            />
+          )}
+        </View>
+
+        <View style={styles.section}>
+          <SectionHeader
+            title="あなたと近い人が選んだもの"
+            action={{ label: 'もっと見る', href: '/ranking' }}
+          />
+          {profile?.ageBand && profile.gender && cohortRanking.data ? (
+            <Text style={styles.caption}>
+              ● あなたと近い人（{AGE_BAND_LABELS[profile.ageBand]}・{GENDER_LABELS[profile.gender]}
+              ）の口コミ {cohortRanking.data.totalN}件を集計 ／ {nearRows.length}件のうち{nearCount}
+              件は近い人の評価を表示
+              {nearCount < nearRows.length && '（ほかは近い人の口コミが5件未満のため総合評価）'}
+            </Text>
+          ) : (
+            myCohort == null && (
+              <Link href="/onboarding" style={styles.caption}>
+                年代と性別を入れると、あなたと近い人の評価に切り替わります ›
+              </Link>
+            )
+          )}
+          <QueryState
+            subject="ランキング"
+            isPending={overall.isPending || (myCohort != null && cohortRanking.isPending)}
+            error={overall.error ?? cohortRanking.error}
+            onRetry={() => void overall.refetch()}
+          />
+          {nearRows.length > 0 && <View style={styles.list}>{renderRows(nearRows)}</View>}
+        </View>
+
+        {concernRankings.length > 0 && (
+          <View style={styles.section}>
+            <SectionHeader
+              title="悩み別ランキング"
+              note={hasMyConcernRanking ? 'あなたが選んだ悩みを中心に' : '口コミが多い悩みから'}
+            />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.bleedContent}
+              style={styles.bleedScroller}
+            >
+              {concernRankings.map(({ concern, rows }) => (
+                <ConcernRankingCard
+                  key={concern.id}
+                  concern={concern}
+                  rows={rows}
+                  items={items.data}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
+        <View style={styles.section}>
+          <SectionHeader title="総合ランキング" note="評価の高い順・毎週更新" />
+          {overallRows.length > 0 && (
+            <View style={styles.list}>{renderRows(overallRows.map((entry) => ({ entry })))}</View>
+          )}
+        </View>
+
+        <View style={styles.section}>
+          <SectionHeader title="ウェルネスコラム" note="COLUMN" />
+          <QueryState
+            subject="コラム"
+            isPending={columns.isPending}
+            error={columns.error}
+            onRetry={() => void columns.refetch()}
+          />
+          {columns.data && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.bleedContent}
+              style={styles.bleedScroller}
+            >
+              {columns.data.map((c) => (
+                <ColumnCard key={c.id} column={c} />
+              ))}
+            </ScrollView>
+          )}
+        </View>
+
+        <View style={styles.section}>
+          <SectionHeader title="新着の口コミ" action={{ label: 'もっと見る', href: '/reviews' }} />
+          <QueryState
+            subject="口コミ"
+            isPending={latest.isPending}
+            error={latest.error}
+            onRetry={() => void latest.refetch()}
           />
           <ScrollView
             horizontal
@@ -271,77 +330,23 @@ export default function HomeScreen() {
             contentContainerStyle={styles.bleedContent}
             style={styles.bleedScroller}
           >
-            {concernRankings.map(({ concern, rows }) => (
-              <ConcernRankingCard
-                key={concern.id}
-                concern={concern}
-                rows={rows}
-                items={items.data}
-              />
+            {withoutBlocked(latest.data ?? [], blockedUids).map((r) => (
+              <View key={r.id} style={styles.reviewCardWrap}>
+                <ReviewCard
+                  review={r}
+                  itemCategoryId={categoryIdOf(r.itemId)}
+                  goalName={goalName}
+                  near={
+                    myCohort != null &&
+                    cohortKey(r.authorSnapshot.ageBand, r.authorSnapshot.gender) === myCohort
+                  }
+                />
+              </View>
             ))}
           </ScrollView>
         </View>
-      )}
-
-      <View style={styles.section}>
-        <SectionHeader title="総合ランキング" note="評価の高い順・毎週更新" />
-        {overallRows.length > 0 && (
-          <View style={styles.list}>{renderRows(overallRows.map((entry) => ({ entry })))}</View>
-        )}
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader title="ウェルネスコラム" note="COLUMN" />
-        <QueryState
-          subject="コラム"
-          isPending={columns.isPending}
-          error={columns.error}
-          onRetry={() => void columns.refetch()}
-        />
-        {columns.data && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.bleedContent}
-            style={styles.bleedScroller}
-          >
-            {columns.data.map((c) => (
-              <ColumnCard key={c.id} column={c} />
-            ))}
-          </ScrollView>
-        )}
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader title="新着の口コミ" action={{ label: 'もっと見る', href: '/reviews' }} />
-        <QueryState
-          subject="口コミ"
-          isPending={latest.isPending}
-          error={latest.error}
-          onRetry={() => void latest.refetch()}
-        />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.bleedContent}
-          style={styles.bleedScroller}
-        >
-          {withoutBlocked(latest.data ?? [], blockedUids).map((r) => (
-            <View key={r.id} style={styles.reviewCardWrap}>
-              <ReviewCard
-                review={r}
-                itemCategoryId={categoryIdOf(r.itemId)}
-                goalName={goalName}
-                near={
-                  myCohort != null &&
-                  cohortKey(r.authorSnapshot.ageBand, r.authorSnapshot.gender) === myCohort
-                }
-              />
-            </View>
-          ))}
-        </ScrollView>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -350,12 +355,22 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg,
   },
+  scroll: {
+    flex: 1,
+  },
   content: {
     padding: spacing.base,
     gap: spacing.xl,
   },
+  // スクロールの外に固定する検索バー・カテゴリチップ
   discover: {
     gap: spacing.md,
+    paddingHorizontal: spacing.base,
+    paddingTop: spacing.base,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.bg,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
   },
   // search.tsx の searchBox / searchInput と見た目をそろえる
   searchBox: {

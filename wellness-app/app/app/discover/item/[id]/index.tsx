@@ -96,7 +96,7 @@ export default function ItemScreen() {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
       >
         <View style={styles.hero}>
-          <AppIcon set="category" id={item.categoryId} size={80} />
+          <AppIcon set="category" id={item.categoryId} size={124} />
         </View>
 
         <View style={styles.headline}>

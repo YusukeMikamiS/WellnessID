@@ -5,6 +5,7 @@
     "scheme": "wellnessid",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {

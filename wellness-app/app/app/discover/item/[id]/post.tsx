@@ -176,7 +176,7 @@ export default function PostReviewScreen() {
       >
         <View style={styles.target}>
           <View style={styles.thumb}>
-            <AppIcon set="category" id={target.categoryId} size={28} />
+            <AppIcon set="category" id={target.categoryId} size={34} />
           </View>
           <View style={styles.targetBody}>
             <View style={styles.targetMeta}>

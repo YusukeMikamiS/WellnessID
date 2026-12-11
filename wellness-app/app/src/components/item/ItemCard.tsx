@@ -23,7 +23,7 @@ export function ItemCard({ item }: { item: Item }) {
     <Link href={{ pathname: '/discover/item/[id]', params: { id: item.id } }} asChild>
       <Pressable style={StyleSheet.flatten([styles.card, elevation.card])}>
         <View style={styles.thumb}>
-          <AppIcon set="category" id={item.categoryId} size={44} />
+          <AppIcon set="category" id={item.categoryId} size={88} />
           <View style={styles.kind}>
             <Badge label={KIND_LABELS[item.kind]} fg={kind.fg} bg={kind.bg} caps />
           </View>

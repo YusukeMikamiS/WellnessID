@@ -53,7 +53,7 @@ export function RankingRow({ rank, item, score, n, solicitedN, near, last }: Pro
 
         {/* 画像がないので、カテゴリのアイコンを出す */}
         <View style={styles.thumb}>
-          <AppIcon set="category" id={item.categoryId} size={30} />
+          <AppIcon set="category" id={item.categoryId} size={50} />
         </View>
 
         <View style={styles.body}>
@@ -107,27 +107,29 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  // 商品画像（アイコン）を優先して大きく見せるぶん、順位の表示は小さくする
   rank: {
-    width: 26,
-    height: 26,
+    width: 20,
+    height: 20,
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   rankText: {
     ...typography.numeric,
-    fontSize: 13,
+    fontSize: 11,
     color: colors.surface,
   },
   rankPlain: {
     ...typography.numeric,
-    width: 26,
+    fontSize: 11,
+    width: 20,
     textAlign: 'center',
     color: colors.inkMuted,
   },
   thumb: {
-    width: 52,
-    height: 52,
+    width: 66,
+    height: 66,
     borderRadius: radius.md,
     backgroundColor: colors.tint,
     alignItems: 'center',
