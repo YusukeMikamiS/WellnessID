@@ -772,4 +772,15 @@ Amazon（データ取得の入口自体が閉じている）・楽天（サイ�
 - Playwright（`playwright-core`、既存のPlaywright用Chromiumキャッシュを流用）でExpo Web版（`wellnessidtest`データ）を操作し、3点とも見た目・動作を確認した。
 - 型チェック・ESLintともにエラーなしを確認済み。3つの論理単位に分けてコミット済み（設定画面のLegalTextBox共通化／法務メモA7の追記／オンボーディング3点修正）。
 - `eas build --profile production --platform ios --non-interactive`でビルド（buildNumber: 11）→`eas submit`でTestFlightへ提出完了（2026-12-15）。Apple側の処理完了待ち。
-- **次のアクション**：ユーザーが実機（TestFlight buildNumber:11）で再確認し、特に2点目（ホーム遷移）が解消しているか確認する。解消していなければ、実機ログ等でさらに原因を切り分ける必要がある。
+
+#### buildNumber:11でも再発 → 真因判明（Pressableの関数形式style）、修正・再ビルド
+
+- buildNumber:11を実機確認したユーザーから、「これで探してみる」「はじめる」のボタンについて具体的な症状の報告があった：文字（白）は見えるが**ボタンの背景が表示されていない**、**画面左に寄っていて中央でない**。前回の「disabled時のopacity」仮説は誤りで、enabled時も含め常に崩れていたことが判明。
+- **真因**：`Button.tsx`の`Pressable`だけが`style={({ pressed }) => [...]}`という**関数形式**でstyleを渡していた。このプロジェクトはNativeWind（`babel.config.js`の`jsxImportSource: 'nativewind'`）を使っており、実機ビルド（Hermes）ではこの関数形式のstyleが一切当たらない（`backgroundColor`も`alignItems`／幅の指定も効かない）ことが原因と判明。コードベース内でPressableに関数形式styleを渡していたのは`Button.tsx`のみ（`ChoiceChips.tsx`等の他のPressableは配列形式で問題なし）。Web版（react-native-web）ではこの問題が再現しないため、ローカルのブラウザ確認だけでは検出できなかった。
+- **影響範囲の懸念**：アプリ内の主要な操作ボタン（ログイン・登録・口コミ投稿・退会等）は全て`Button`コンポーネントを使っているため、今回報告のあった2箇所に限らず広範囲で同様の見た目崩れが起きていた可能性がある。
+- **対応**：
+  1. `Pressable`の押下状態を`useState`で持ち、`style`は常に配列（非関数）で渡すよう変更
+  2. 念のため`base`スタイルに`width: '100%'`・`alignSelf: 'stretch'`を追加し、レイアウト崩れを二重に防止
+  3. 「はじめる」のホーム遷移を、起動経路によるスタック状態分岐（`canDismiss`判定）に頼らず、常に`router.replace('/')`にする単純な実装に変更（dismiss系APIを使うのをやめた）
+- 型チェック・ESLintともにエラーなし。コミット後、`eas build`（buildNumber: 12）→`eas submit`でTestFlightへ再提出完了（2026-12-15）。
+- **次のアクション**：ユーザーが実機（TestFlight buildNumber:12）で、ボタンの見た目（背景・中央寄せ）とホーム遷移の両方を確認する。あわせて、他の画面（ログイン・口コミ投稿等）の主要ボタンも同様に直っているか確認するとよい。
