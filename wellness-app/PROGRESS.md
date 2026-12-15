@@ -770,5 +770,6 @@ Amazon（データ取得の入口自体が閉じている）・楽天（サイ�
 2. **ステップ3「はじめる」を押してもホーム画面に遷移できない**：`onboarding/index.tsx`の`onStart`が`router.canDismiss() ? router.dismissTo('/') : router.replace('/')`という実装だったが、ログイン画面（`login.tsx`）は`dismissAll()`を使っており実装が不統一だった。`dismissTo('/')`が実機のネイティブスタックで意図通り動かない可能性を疑い、動作実績のある`dismissAll()`に合わせて統一した（Web版での動作確認はできたが、実機固有の原因は完全には特定できていない）。
 3. **お住まいのエリアを「23区／関東／それ以外」の3択にしてほしい**という要望に対応。`types/constants.ts`の`AREA_QUICK_PICKS`を「港区／渋谷区／目黒区／その他の東京都／東京都外」から「23区／関東／それ以外」に変更（`KANTO_PREFECTURE_CODES`を新設）。東京都23区外（多摩地域等）は「関東」側の都県選択（「東京都（23区外）」表記）に含める方針（ユーザー確認済み）。「関東」「それ以外」は都県までで市区町村までは聞かない。`AreaPicker.tsx`のロジックを全面的に書き換えた。
 - Playwright（`playwright-core`、既存のPlaywright用Chromiumキャッシュを流用）でExpo Web版（`wellnessidtest`データ）を操作し、3点とも見た目・動作を確認した。
-- 型チェック・ESLintともにエラーなしを確認済み。**未コミット**。
-- **次のアクション**：ユーザーが実機で再確認し、特に2点目（ホーム遷移）が解消しているか確認する。解消していなければ、実機ログ等でさらに原因を切り分ける必要がある。
+- 型チェック・ESLintともにエラーなしを確認済み。3つの論理単位に分けてコミット済み（設定画面のLegalTextBox共通化／法務メモA7の追記／オンボーディング3点修正）。
+- `eas build --profile production --platform ios --non-interactive`でビルド（buildNumber: 11）→`eas submit`でTestFlightへ提出完了（2026-12-15）。Apple側の処理完了待ち。
+- **次のアクション**：ユーザーが実機（TestFlight buildNumber:11）で再確認し、特に2点目（ホーム遷移）が解消しているか確認する。解消していなければ、実機ログ等でさらに原因を切り分ける必要がある。
