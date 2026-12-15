@@ -32,7 +32,13 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading 
       {loading ? (
         <ActivityIndicator color={variant === 'ghost' ? colors.primary : colors.surface} />
       ) : (
-        <Text style={[styles.label, variant === 'ghost' ? styles.ghostLabel : styles.primaryLabel]}>
+        <Text
+          style={[
+            styles.label,
+            variant === 'ghost' ? styles.ghostLabel : styles.primaryLabel,
+            inactive && styles.inactiveLabel,
+          ]}
+        >
           {label}
         </Text>
       )}
@@ -60,7 +66,8 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   inactive: {
-    opacity: 0.5,
+    backgroundColor: colors.tint,
+    borderColor: colors.tint,
   },
   pressed: {
     opacity: 0.85,
@@ -73,5 +80,8 @@ const styles = StyleSheet.create({
   },
   ghostLabel: {
     color: colors.primary,
+  },
+  inactiveLabel: {
+    color: colors.inkMuted,
   },
 });

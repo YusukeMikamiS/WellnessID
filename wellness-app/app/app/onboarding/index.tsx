@@ -187,7 +187,7 @@ export default function OnboardingScreen() {
               .map((g) => concerns.data?.find((c) => c.id === g)?.name)
               .filter((n): n is string => n != null)}
             onStart={() => {
-              if (router.canDismiss()) router.dismissTo('/');
+              if (router.canDismiss()) router.dismissAll();
               else router.replace('/');
             }}
             showSignup={!signedIn}

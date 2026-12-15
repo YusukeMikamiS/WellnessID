@@ -48,12 +48,13 @@ export const INITIAL_CONCERNS = [
  * 'otherTokyo' は東京都の区市町村を、'outsideTokyo' は都道府県を続けて選ばせる。
  */
 export const AREA_QUICK_PICKS = [
-  { key: 'minato', label: '港区', area: { prefecture: '13', municipality: '13103' } },
-  { key: 'shibuya', label: '渋谷区', area: { prefecture: '13', municipality: '13113' } },
-  { key: 'meguro', label: '目黒区', area: { prefecture: '13', municipality: '13110' } },
-  { key: 'otherTokyo', label: 'その他の東京都', area: null },
-  { key: 'outsideTokyo', label: '東京都外', area: null },
+  { key: 'tokyo23', label: '23区', area: null },
+  { key: 'kanto', label: '関東', area: null },
+  { key: 'other', label: 'それ以外', area: null },
 ] as const;
+
+/** 「関東」入口で続けて選ぶ都県（東京都23区外もここに含める） */
+export const KANTO_PREFECTURE_CODES = ['08', '09', '10', '11', '12', '13', '14'] as const;
 
 /**
  * 退会したユーザーの口コミに表示するニックネーム（TODO-A 確定）。
