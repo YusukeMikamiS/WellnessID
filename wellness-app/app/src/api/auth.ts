@@ -16,10 +16,10 @@ import {
   updateProfile as updateAuthProfile,
   type User as AuthUser,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 
-import type { User, UserProfile } from '@/types';
+import type { AgeBand, Area, ExerciseFreq, Gender, User, UserProfile } from '@/types';
 
 import { auth, db, functions } from './firebase';
 
@@ -49,6 +49,18 @@ export async function signUp({ nickname, email, password, profile }: SignUpInput
     updatedAt: now,
   };
   await setDoc(doc(db(), 'users', user.uid), user);
+}
+
+export interface UpdateProfileInput {
+  ageBand: AgeBand;
+  gender: Gender;
+  exerciseFreq: ExerciseFreq;
+  area: Area | null;
+}
+
+/** プロフィール（年代・性別・運動の頻度・エリア）を更新する。初めての口コミ投稿の前に呼ぶ */
+export async function updateProfile(uid: string, patch: UpdateProfileInput): Promise<void> {
+  await updateDoc(doc(db(), 'users', uid), { ...patch, updatedAt: Date.now() });
 }
 
 export async function signIn(email: string, password: string): Promise<void> {

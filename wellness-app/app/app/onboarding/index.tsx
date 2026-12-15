@@ -14,13 +14,13 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { Link, Stack, useRouter } from 'expo-router';
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { discover, onboard, ranking } from '@/api';
 import { RankingRow } from '@/components/item/RankingRow';
-import { AreaPicker } from '@/components/onboarding/AreaPicker';
+import { ProfileBasicsFields } from '@/components/onboarding/ProfileBasicsFields';
 import { Button } from '@/components/ui/Button';
 import { ChoiceChips } from '@/components/ui/ChoiceChips';
 import { QueryState } from '@/components/ui/QueryState';
@@ -30,15 +30,12 @@ import { useProfileStore } from '@/stores/profile';
 import { useSession } from '@/stores/session';
 import { colors, fontFamily, radius, spacing, typography } from '@/theme/tokens';
 import {
-  AGE_BANDS,
   type AgeBand,
   COHORT_MIN_N,
   type Area,
   cohortKey,
-  EXERCISE_FREQS,
   type ExerciseFreq,
   type Gender,
-  GENDERS,
   type ItemKind,
   rankingPaths,
   scopeKeys,
@@ -61,9 +58,11 @@ export default function OnboardingScreen() {
 
   const [step, setStep] = useState<Step>(1);
   const [goals, setGoals] = useState<string[]>(saved?.goals ?? []);
-  const [ageBand, setAgeBand] = useState<AgeBand | undefined>(saved?.ageBand);
-  const [gender, setGender] = useState<Gender | undefined>(saved?.gender);
-  const [exerciseFreq, setExerciseFreq] = useState<ExerciseFreq | undefined>(saved?.exerciseFreq);
+  const [ageBand, setAgeBand] = useState<AgeBand | undefined>(saved?.ageBand ?? undefined);
+  const [gender, setGender] = useState<Gender | undefined>(saved?.gender ?? undefined);
+  const [exerciseFreq, setExerciseFreq] = useState<ExerciseFreq | undefined>(
+    saved?.exerciseFreq ?? undefined,
+  );
   const [area, setArea] = useState<Area | null>(saved?.area ?? null);
 
   const concerns = useQuery(onboard.concernsQuery);
@@ -85,9 +84,11 @@ export default function OnboardingScreen() {
               <Pressable
                 onPress={() => setStep(2)}
                 hitSlop={12}
-                accessibilityLabel="悩み・目的の選択をスキップして次へ"
+                accessibilityLabel={
+                  goals.length === 0 ? '悩み・目的の選択をスキップして次へ' : '次へ進む'
+                }
               >
-                <Text style={styles.skip}>skip</Text>
+                <Text style={styles.skip}>{goals.length === 0 ? 'skip' : '次へ'}</Text>
               </Pressable>
             ),
           }),
@@ -149,30 +150,16 @@ export default function OnboardingScreen() {
               同じような年代・生活の人が何を選んでいるかを出すために使います。
               <Text style={styles.bold}>3項目だけ</Text>お願いします。
             </Text>
-            <Field label="年代">
-              <ChoiceChips
-                options={AGE_BANDS.map((v) => ({ value: v, label: AGE_BAND_LABELS[v] }))}
-                selected={ageBand ? [ageBand] : []}
-                onChange={([v]) => setAgeBand(v)}
-              />
-            </Field>
-            <Field label="性別">
-              <ChoiceChips
-                options={GENDERS.map((v) => ({ value: v, label: GENDER_LABELS[v] }))}
-                selected={gender ? [gender] : []}
-                onChange={([v]) => setGender(v)}
-              />
-            </Field>
-            <Field label="運動の頻度">
-              <ChoiceChips
-                options={EXERCISE_FREQS.map((v) => ({ value: v, label: EXERCISE_FREQ_LABELS[v] }))}
-                selected={exerciseFreq ? [exerciseFreq] : []}
-                onChange={([v]) => setExerciseFreq(v)}
-              />
-            </Field>
-            <Field label="お住まいのエリア（任意）">
-              <AreaPicker value={area} onChange={setArea} />
-            </Field>
+            <ProfileBasicsFields
+              ageBand={ageBand}
+              gender={gender}
+              exerciseFreq={exerciseFreq}
+              area={area}
+              onChangeAgeBand={setAgeBand}
+              onChangeGender={setGender}
+              onChangeExerciseFreq={setExerciseFreq}
+              onChangeArea={setArea}
+            />
             <Button label="これで探してみる" onPress={finish} disabled={!canFinish} />
             <Text style={styles.note}>
               入力内容は、あなたと近い人の評価を出すために使います。口コミを投稿すると、
@@ -196,15 +183,6 @@ export default function OnboardingScreen() {
         )}
       </ScrollView>
     </>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
-      {children}
-    </View>
   );
 }
 
@@ -355,14 +333,6 @@ const styles = StyleSheet.create({
   },
   bold: {
     fontFamily: fontFamily.bodyBold,
-    color: colors.ink,
-  },
-  field: {
-    gap: spacing.sm,
-  },
-  fieldLabel: {
-    ...typography.titleMd,
-    fontSize: 14,
     color: colors.ink,
   },
   note: {

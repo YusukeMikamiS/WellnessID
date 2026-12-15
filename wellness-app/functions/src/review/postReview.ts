@@ -88,11 +88,19 @@ export const postReview = onCall(
 
       // 6：投稿時点のプロフィールをコピーする（参照にしない・CLAUDE.md §3-6）
       const user = userSnap.data() as User;
+      // 会員登録時はプロフィールが未入力でもよいが、口コミには必ずそろえる（後から取り返せない項目）
+      const { ageBand, gender, exerciseFreq } = user;
+      if (ageBand == null || gender == null || exerciseFreq == null) {
+        throw new HttpsError(
+          'failed-precondition',
+          'プロフィール（年代・性別・運動の頻度）を先に入力してください。',
+        );
+      }
       const authorSnapshot: AuthorSnapshot = {
-        ageBand: user.ageBand,
-        gender: user.gender,
+        ageBand,
+        gender,
         area: user.area ? { ...user.area } : null,
-        exerciseFreq: user.exerciseFreq,
+        exerciseFreq,
         nickname: user.nickname,
       };
       const postingCategory: PostingCategory = draft.affiliationDeclared ? 'affiliated' : 'normal';

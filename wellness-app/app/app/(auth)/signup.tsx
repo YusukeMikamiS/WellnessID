@@ -2,7 +2,8 @@
  * ④ 新規登録
  *
  * ニックネーム・メールアドレス・パスワードと、オンボーディングで入力したプロフィールで登録する。
- * プロフィールが未入力なら、先にオンボーディングへ案内する（年代・性別などは「近い人」の集計に必須）。
+ * プロフィール（年代・性別・運動の頻度）は未入力でも登録できる。未入力の人には、
+ * 初めて口コミを投稿するときに入力してもらう（discover/item/[id]/post.tsx）。
  *
  * 【規約】利用規約・プライバシーポリシーへの同意を得てから登録する（App Store / Google Play 審査要件）。
  * 退会後も口コミが匿名で残ること（TODO-A）も、ここで明示する。
@@ -21,12 +22,22 @@ import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { AGE_BAND_LABELS, areaLabel, EXERCISE_FREQ_LABELS, GENDER_LABELS } from '@/lib/labels';
 import { PASSWORD_MIN_LENGTH, type SignUpValues, signUpSchema } from '@/lib/validation';
-import { completeProfile, useProfileStore } from '@/stores/profile';
+import { useProfileStore } from '@/stores/profile';
 import { colors, fontFamily, radius, semantic, spacing, typography } from '@/theme/tokens';
+import type { UserProfile } from '@/types';
 
 export default function SignupScreen() {
   const router = useRouter();
-  const profile = completeProfile(useProfileStore((s) => s.profile));
+  const draft = useProfileStore((s) => s.profile);
+  // 未入力の項目は null／空配列のまま登録し、初めての口コミ投稿の前に入力してもらう
+  const profile: UserProfile = {
+    ageBand: draft?.ageBand ?? null,
+    gender: draft?.gender ?? null,
+    exerciseFreq: draft?.exerciseFreq ?? null,
+    area: draft?.area ?? null,
+    goals: draft?.goals ?? [],
+  };
+  const { ageBand, gender, exerciseFreq } = profile;
   const [submitError, setSubmitError] = useState<string | null>(null);
   const {
     control,
@@ -38,7 +49,6 @@ export default function SignupScreen() {
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    if (!profile) return;
     setSubmitError(null);
     try {
       await auth.signUp({ ...values, profile });
@@ -115,13 +125,13 @@ export default function SignupScreen() {
 
         <View style={styles.profileCard}>
           <Text style={styles.profileTitle}>オンボーディングで入力済みの情報</Text>
-          {profile ? (
+          {ageBand && gender && exerciseFreq ? (
             <>
               <Text style={styles.profileText}>
                 {[
-                  `${AGE_BAND_LABELS[profile.ageBand]}・${GENDER_LABELS[profile.gender]}`,
+                  `${AGE_BAND_LABELS[ageBand]}・${GENDER_LABELS[gender]}`,
                   areaLabel(profile.area),
-                  `運動 ${EXERCISE_FREQ_LABELS[profile.exerciseFreq]}`,
+                  `運動 ${EXERCISE_FREQ_LABELS[exerciseFreq]}`,
                 ]
                   .filter(Boolean)
                   .join(' ／ ')}
@@ -133,7 +143,7 @@ export default function SignupScreen() {
           ) : (
             <>
               <Text style={styles.profileText}>
-                まだ入力されていません。年代・性別・運動の頻度を先に入力してください。
+                まだ入力されていません。口コミを投稿するときに入力をお願いします。
               </Text>
               <Link href="/onboarding" style={styles.link}>
                 入力する ›
@@ -143,12 +153,7 @@ export default function SignupScreen() {
         </View>
 
         {submitError && <Text style={styles.submitError}>{submitError}</Text>}
-        <Button
-          label="同意して登録する"
-          onPress={() => void onSubmit()}
-          loading={isSubmitting}
-          disabled={!profile}
-        />
+        <Button label="同意して登録する" onPress={() => void onSubmit()} loading={isSubmitting} />
         <Text style={styles.terms}>
           利用規約・プライバシーポリシーに同意の上ご登録ください。{'\n'}
           退会後も、投稿した口コミは「退会したユーザー」として匿名で残ります。

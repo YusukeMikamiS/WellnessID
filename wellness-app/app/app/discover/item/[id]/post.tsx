@@ -25,7 +25,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { discover, onboard, review } from '@/api';
+import { auth, discover, onboard, review } from '@/api';
+import { ProfileBasicsFields } from '@/components/onboarding/ProfileBasicsFields';
 import { StarPicker } from '@/components/review/StarPicker';
 import { AppIcon } from '@/components/ui/AppIcon';
 import { Badge } from '@/components/ui/Badge';
@@ -34,6 +35,7 @@ import { ChoiceChips } from '@/components/ui/ChoiceChips';
 import { QueryState } from '@/components/ui/QueryState';
 import { TextField } from '@/components/ui/TextField';
 import { DISCOVERY_SOURCE_LABELS, KIND_LABELS, PURCHASE_SOURCE_LABELS } from '@/lib/labels';
+import { completeProfile, useProfileStore } from '@/stores/profile';
 import { useSession } from '@/stores/session';
 import {
   colors,
@@ -45,7 +47,11 @@ import {
   typography,
 } from '@/theme/tokens';
 import {
+  type AgeBand,
+  type Area,
   DISCOVERY_SOURCES,
+  type ExerciseFreq,
+  type Gender,
   PURCHASE_SOURCES,
   REVIEW_MAX_TEXT_LENGTH,
   REVIEW_MIN_TEXT_LENGTH,
@@ -70,6 +76,7 @@ export default function PostReviewScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const status = useSession((s) => s.status);
+  const profile = useProfileStore((s) => s.profile);
 
   const item = useQuery(discover.itemQuery(id));
   const concerns = useQuery(onboard.concernsQuery);
@@ -138,6 +145,10 @@ export default function PostReviewScreen() {
         </Link>
       </View>
     );
+  }
+
+  if (!completeProfile(profile)) {
+    return <ProfileGate />;
   }
 
   if (!item.data) {
@@ -362,6 +373,76 @@ export default function PostReviewScreen() {
   );
 }
 
+/**
+ * ログイン済みだが年代・性別・運動の頻度が未入力のときに出す入力画面。
+ * 口コミ（authorSnapshot）を作る前に必ずそろえる（後から取り返せない項目のため）。
+ */
+function ProfileGate() {
+  const insets = useSafeAreaInsets();
+  const user = useSession((s) => s.user);
+  const profile = useProfileStore((s) => s.profile);
+  const setProfile = useProfileStore((s) => s.setProfile);
+
+  const [ageBand, setAgeBand] = useState<AgeBand | undefined>(profile?.ageBand ?? undefined);
+  const [gender, setGender] = useState<Gender | undefined>(profile?.gender ?? undefined);
+  const [exerciseFreq, setExerciseFreq] = useState<ExerciseFreq | undefined>(
+    profile?.exerciseFreq ?? undefined,
+  );
+  const [area, setArea] = useState<Area | null>(profile?.area ?? null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const canSave = ageBand != null && gender != null && exerciseFreq != null && user != null;
+
+  const save = async () => {
+    if (!ageBand || !gender || !exerciseFreq || !user) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await auth.updateProfile(user.uid, { ageBand, gender, exerciseFreq, area });
+      // goals が未定義のままだと completeProfile が null を返してこの画面から進めないので空配列で補う
+      setProfile({ ...profile, goals: profile?.goals ?? [], ageBand, gender, exerciseFreq, area });
+    } catch {
+      setSaveError('保存できませんでした。時間をおいてもう一度お試しください。');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <View style={styles.root}>
+      <Stack.Screen options={{ title: '口コミを投稿' }} />
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
+      >
+        <Text style={styles.gateTitle}>
+          あなたと近い人の評価を出すために、年代・性別・運動の頻度を教えてください
+        </Text>
+        <Text style={styles.caption}>
+          入力した内容は、口コミと一緒に表示されます（ニックネーム・年代・性別・エリア・運動の頻度）。
+        </Text>
+        <ProfileBasicsFields
+          ageBand={ageBand}
+          gender={gender}
+          exerciseFreq={exerciseFreq}
+          area={area}
+          onChangeAgeBand={setAgeBand}
+          onChangeGender={setGender}
+          onChangeExerciseFreq={setExerciseFreq}
+          onChangeArea={setArea}
+        />
+        {saveError && <Text style={styles.submitError}>{saveError}</Text>}
+        <Button
+          label="保存して投稿へ進む"
+          onPress={() => void save()}
+          loading={saving}
+          disabled={!canSave}
+        />
+      </ScrollView>
+    </View>
+  );
+}
+
 function Field({
   label,
   error,
@@ -408,6 +489,10 @@ const styles = StyleSheet.create({
   gateButtonText: {
     ...typography.titleMd,
     color: colors.surface,
+  },
+  gateTitle: {
+    ...typography.titleMd,
+    color: colors.ink,
   },
   link: {
     ...typography.bodySm,

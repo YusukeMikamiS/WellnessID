@@ -12,12 +12,12 @@ import type { AgeBand, Area, EpochMillis, ExerciseFreq, Gender, UserRole } from 
 
 /** オンボーディング／設定で入力するプロフィール属性 */
 export interface UserProfile {
-  ageBand: AgeBand;
-  gender: Gender;
+  ageBand: AgeBand | null;
+  gender: Gender | null;
   /** 任意入力（未入力は null）。Phase 1 では絞り込みに使わない（表示のみ） */
   area: Area | null;
   /** Phase 1 では絞り込みに使わない（表示のみ） */
-  exerciseFreq: ExerciseFreq;
+  exerciseFreq: ExerciseFreq | null;
   /** 選択した悩み・目的タグの concernId */
   goals: string[];
 }
