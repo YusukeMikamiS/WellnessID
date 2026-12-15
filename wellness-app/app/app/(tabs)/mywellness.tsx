@@ -224,7 +224,7 @@ function Member() {
       {favoriteItems.length > 0 && (
         <View>
           <SectionHeader title="お気に入り" note={`${favoriteItems.length}件`} />
-          <View style={styles.list}>
+          <View>
             {favoriteItems.map((item, i) => (
               <RankingRow
                 key={item.id}
@@ -262,7 +262,7 @@ function RecordList({
   items: Map<string, Item> | undefined;
 }) {
   return (
-    <View style={styles.list}>
+    <View>
       {reviews.map((r, i) => {
         const item = items?.get(r.itemId);
         const kind = item ? kindColors[item.kind] : null;
@@ -500,13 +500,6 @@ const styles = StyleSheet.create({
   strong: {
     fontFamily: fontFamily.bodyBold,
     color: colors.primary,
-  },
-  list: {
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',

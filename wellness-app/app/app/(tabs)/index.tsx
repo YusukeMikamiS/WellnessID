@@ -34,7 +34,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { AGE_BAND_LABELS, GENDER_LABELS } from '@/lib/labels';
 import { profileCohort, shouldShowConcernGreeting, useProfileStore } from '@/stores/profile';
 import { useSession, withoutBlocked } from '@/stores/session';
-import { colors, elevation, radius, spacing, typography } from '@/theme/tokens';
+import { colors, radius, spacing, typography } from '@/theme/tokens';
 import {
   COHORT_MIN_N,
   cohortKey,
@@ -203,7 +203,7 @@ export default function HomeScreen() {
         {/* 無料登録の案内（未ログインのときだけ出す） */}
         {!signedIn && (
           <Link href="/signup" asChild>
-            <Pressable style={StyleSheet.flatten([styles.banner, elevation.card])}>
+            <Pressable style={styles.banner}>
               <View style={styles.bannerBody}>
                 <Text style={styles.bannerTitle}>無料登録で口コミを残す</Text>
                 <Text style={styles.bannerText}>
@@ -260,7 +260,7 @@ export default function HomeScreen() {
             error={overall.error ?? cohortRanking.error}
             onRetry={() => void overall.refetch()}
           />
-          {nearRows.length > 0 && <View style={styles.list}>{renderRows(nearRows)}</View>}
+          {nearRows.length > 0 && renderRows(nearRows)}
         </View>
 
         {concernRankings.length > 0 && (
@@ -289,9 +289,7 @@ export default function HomeScreen() {
 
         <View style={styles.section}>
           <SectionHeader title="総合ランキング" note="評価の高い順・毎週更新" />
-          {overallRows.length > 0 && (
-            <View style={styles.list}>{renderRows(overallRows.map((entry) => ({ entry })))}</View>
-          )}
+          {overallRows.length > 0 && renderRows(overallRows.map((entry) => ({ entry })))}
         </View>
 
         <View style={styles.section}>
@@ -393,7 +391,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.primarySoft,
     borderRadius: radius.lg,
     padding: spacing.base,
   },
@@ -403,7 +401,7 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     ...typography.titleMd,
-    color: colors.ink,
+    color: colors.primaryStrong,
   },
   bannerText: {
     ...typography.caption,
@@ -414,13 +412,6 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.inkMuted,
     marginBottom: spacing.sm,
-  },
-  list: {
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
   },
   // 横スクロールは親の余白を打ち消して画面端まで流す
   bleedScroller: {

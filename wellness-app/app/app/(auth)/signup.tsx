@@ -6,21 +6,31 @@
  * 初めて口コミを投稿するときに入力してもらう（discover/item/[id]/post.tsx）。
  *
  * 【規約】利用規約・プライバシーポリシーへの同意を得てから登録する（App Store / Google Play 審査要件）。
- * 退会後も口コミが匿名で残ること（TODO-A）も、ここで明示する。
- * TODO：利用規約・プライバシーポリシーの本文ページへのリンク（文言は M2 の法務確認後）。
+ * 退会後も口コミが匿名で残ること（TODO-A）も、同意チェックボックスの文言で明示する。
+ * 本文は src/lib/legalText.ts（M2 の法務確認前のドラフト）。
  * 本文を書く際は、Amazon・楽天のアフィリエイト開示文言も含めること（ExternalLinks.tsx参照）。
  */
 
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { auth } from '@/api';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { AGE_BAND_LABELS, areaLabel, EXERCISE_FREQ_LABELS, GENDER_LABELS } from '@/lib/labels';
+import { PRIVACY_TEXT, TERMS_TEXT } from '@/lib/legalText';
 import { PASSWORD_MIN_LENGTH, type SignUpValues, signUpSchema } from '@/lib/validation';
 import { useProfileStore } from '@/stores/profile';
 import { colors, fontFamily, radius, semantic, spacing, typography } from '@/theme/tokens';
@@ -39,6 +49,7 @@ export default function SignupScreen() {
   };
   const { ageBand, gender, exerciseFreq } = profile;
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [agreed, setAgreed] = useState<boolean>(false);
   const {
     control,
     handleSubmit,
@@ -152,12 +163,37 @@ export default function SignupScreen() {
           )}
         </View>
 
+        <Text style={styles.profileTitle}>利用規約・プライバシーポリシー</Text>
+        <ScrollView style={styles.legalBox} nestedScrollEnabled>
+          <Text style={styles.legalText}>{TERMS_TEXT}</Text>
+          <View style={styles.legalDivider} />
+          <Text style={styles.legalText}>{PRIVACY_TEXT}</Text>
+        </ScrollView>
+
+        <Pressable
+          style={styles.agree}
+          onPress={() => setAgreed((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: agreed }}
+          testID="signup-agree"
+        >
+          <Ionicons
+            name={agreed ? 'checkbox' : 'square-outline'}
+            size={22}
+            color={agreed ? colors.primary : colors.inkMuted}
+          />
+          <Text style={styles.agreeLabel}>
+            利用規約・プライバシーポリシーに同意する（退会後も、投稿した口コミは「退会したユーザー」として匿名で残ります）
+          </Text>
+        </Pressable>
+
         {submitError && <Text style={styles.submitError}>{submitError}</Text>}
-        <Button label="同意して登録する" onPress={() => void onSubmit()} loading={isSubmitting} />
-        <Text style={styles.terms}>
-          利用規約・プライバシーポリシーに同意の上ご登録ください。{'\n'}
-          退会後も、投稿した口コミは「退会したユーザー」として匿名で残ります。
-        </Text>
+        <Button
+          label="同意して登録する"
+          onPress={() => void onSubmit()}
+          loading={isSubmitting}
+          disabled={!agreed}
+        />
 
         <Text style={styles.footer}>
           登録済みの方は{' '}
@@ -209,10 +245,32 @@ const styles = StyleSheet.create({
     ...typography.bodySm,
     color: semantic.danger,
   },
-  terms: {
+  legalBox: {
+    maxHeight: 220,
+    backgroundColor: colors.surface,
+    borderColor: colors.line,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.md,
+    padding: spacing.sm,
+  },
+  legalText: {
     ...typography.caption,
     color: colors.inkMuted,
-    textAlign: 'center',
+  },
+  legalDivider: {
+    borderTopColor: colors.line,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginVertical: spacing.sm,
+  },
+  agree: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  agreeLabel: {
+    ...typography.bodySm,
+    color: colors.ink,
+    flex: 1,
   },
   footer: {
     ...typography.bodySm,

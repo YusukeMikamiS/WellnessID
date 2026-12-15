@@ -79,26 +79,31 @@ export default function OnboardingScreen() {
       <Stack.Screen
         options={{
           title: TITLES[step],
-          ...(step === 1 && {
-            headerRight: () => (
-              <Pressable
-                onPress={() => setStep(2)}
-                hitSlop={12}
-                accessibilityLabel={
-                  goals.length === 0 ? '悩み・目的の選択をスキップして次へ' : '次へ進む'
-                }
-              >
-                <Text style={styles.skip}>{goals.length === 0 ? 'skip' : '次へ'}</Text>
-              </Pressable>
-            ),
-          }),
-          ...(step > 1 && {
-            headerLeft: () => (
-              <Pressable onPress={() => setStep((s) => (s - 1) as Step)} hitSlop={12}>
-                <Text style={styles.back}>‹ 戻る</Text>
-              </Pressable>
-            ),
-          }),
+          // headerRight / headerLeft は Stack.Screen の options 更新がマージされるため、
+          // 対象外のステップでは明示的に undefined を渡して前のステップのボタンを消す
+          // （条件付きスプレッドでキーごと省略すると、古いボタンが残ってしまう）
+          headerRight:
+            step === 1
+              ? () => (
+                  <Pressable
+                    onPress={() => setStep(2)}
+                    hitSlop={12}
+                    accessibilityLabel={
+                      goals.length === 0 ? '悩み・目的の選択をスキップして次へ' : '次へ進む'
+                    }
+                  >
+                    <Text style={styles.skip}>{goals.length === 0 ? 'skip' : '次へ'}</Text>
+                  </Pressable>
+                )
+              : undefined,
+          headerLeft:
+            step > 1
+              ? () => (
+                  <Pressable onPress={() => setStep((s) => (s - 1) as Step)} hitSlop={12}>
+                    <Text style={styles.back}>‹ 戻る</Text>
+                  </Pressable>
+                )
+              : undefined,
         }}
       />
       <View style={styles.progress}>
@@ -148,7 +153,8 @@ export default function OnboardingScreen() {
           <>
             <Text style={styles.lead}>
               同じような年代・生活の人が何を選んでいるかを出すために使います。
-              <Text style={styles.bold}>3項目だけ</Text>お願いします。
+              <Text style={styles.bold}>年代・性別・運動の頻度</Text>
+              の3つは入力をお願いします（エリアは任意です）。
             </Text>
             <ProfileBasicsFields
               ageBand={ageBand}
@@ -180,7 +186,10 @@ export default function OnboardingScreen() {
             goalNames={goals
               .map((g) => concerns.data?.find((c) => c.id === g)?.name)
               .filter((n): n is string => n != null)}
-            onStart={() => router.dismissTo('/')}
+            onStart={() => {
+              if (router.canDismiss()) router.dismissTo('/');
+              else router.replace('/');
+            }}
             showSignup={!signedIn}
           />
         )}
@@ -238,24 +247,22 @@ function Result({
     return (
       <View style={styles.pickSection}>
         <Text style={styles.pickTitle}>{title}</Text>
-        <View style={styles.list}>
-          {list.map((row, i) => {
-            const item = items.data?.get(row.entry.itemId);
-            if (!item) return null;
-            return (
-              <RankingRow
-                key={item.id}
-                rank={i + 1}
-                item={item}
-                score={row.entry.score}
-                n={row.entry.n}
-                solicitedN={row.entry.solicitedN}
-                near={row.near}
-                last={i === list.length - 1}
-              />
-            );
-          })}
-        </View>
+        {list.map((row, i) => {
+          const item = items.data?.get(row.entry.itemId);
+          if (!item) return null;
+          return (
+            <RankingRow
+              key={item.id}
+              rank={i + 1}
+              item={item}
+              score={row.entry.score}
+              n={row.entry.n}
+              solicitedN={row.entry.solicitedN}
+              near={row.near}
+              last={i === list.length - 1}
+            />
+          );
+        })}
       </View>
     );
   };
@@ -373,13 +380,6 @@ const styles = StyleSheet.create({
   pickTitle: {
     ...typography.titleMd,
     color: colors.ink,
-  },
-  list: {
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
   },
   ghostLink: {
     alignItems: 'center',

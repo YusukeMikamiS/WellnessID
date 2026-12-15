@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { notice } from '@/api';
 import { QueryState } from '@/components/ui/QueryState';
-import { colors, radius, spacing, typography } from '@/theme/tokens';
+import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function NoticeScreen() {
   const insets = useSafeAreaInsets();
@@ -32,7 +32,7 @@ export default function NoticeScreen() {
       />
       {notices.data?.length === 0 && <Text style={styles.empty}>お知らせはまだありません。</Text>}
       {notices.data && notices.data.length > 0 && (
-        <View style={styles.list}>
+        <View>
           {notices.data.map((n, i) => {
             const open = openId === n.id;
             return (
@@ -79,13 +79,6 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
     textAlign: 'center',
     paddingVertical: spacing.lg,
-  },
-  list: {
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
   },
   row: {
     padding: spacing.base,

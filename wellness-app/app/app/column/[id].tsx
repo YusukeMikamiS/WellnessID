@@ -76,7 +76,7 @@ export default function ColumnScreen() {
         {linked.length > 0 && (
           <View>
             <SectionHeader title="この記事で紹介したもの" />
-            <View style={styles.list}>
+            <View>
               {linked.map((item, i) => (
                 <RankingRow
                   key={item.id}
@@ -133,12 +133,5 @@ const styles = StyleSheet.create({
   body: {
     ...typography.body,
     color: colors.ink,
-  },
-  list: {
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
   },
 });
