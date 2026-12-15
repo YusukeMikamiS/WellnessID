@@ -22,7 +22,7 @@ import { QueryState } from '@/components/ui/QueryState';
 import { AGE_BAND_LABELS, GENDER_LABELS, KIND_LABELS } from '@/lib/labels';
 import { type DisplayRow, mergeCohortRanking, splitBySample } from '@/lib/ranking';
 import { profileCohort, useProfileStore } from '@/stores/profile';
-import { colors, radius, spacing, typography } from '@/theme/tokens';
+import { colors, spacing, typography } from '@/theme/tokens';
 import { COHORT_MIN_N, type CohortKey, cohortKey, ITEM_KINDS, type ItemKind } from '@/types';
 
 import { RankingRow } from './RankingRow';
@@ -134,7 +134,7 @@ export function RankingBoard({
 
       {!overall.isPending && filtered.length === 0 && <Text style={styles.empty}>{emptyText}</Text>}
 
-      {ranked.length > 0 && <View style={styles.list}>{renderRows(ranked, true)}</View>}
+      {ranked.length > 0 && <View>{renderRows(ranked, true)}</View>}
 
       {few.length > 0 && (
         <View style={styles.fewSection}>
@@ -142,7 +142,7 @@ export function RankingBoard({
           <Text style={styles.caption}>
             口コミが{COHORT_MIN_N}件未満のため、順位は付けていません。
           </Text>
-          <View style={styles.list}>{renderRows(few, false)}</View>
+          <View>{renderRows(few, false)}</View>
         </View>
       )}
     </View>
@@ -156,13 +156,6 @@ const styles = StyleSheet.create({
   caption: {
     ...typography.caption,
     color: colors.inkMuted,
-  },
-  list: {
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
   },
   empty: {
     ...typography.body,
