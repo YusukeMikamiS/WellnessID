@@ -1,7 +1,13 @@
 /**
  * ボタン（primary：主操作／ghost：副操作／danger：退会など取り消せない操作）
+ *
+ * 【注意】Pressable の style に関数（({ pressed }) => [...]）を渡すと、
+ * NativeWind（jsxImportSource: 'nativewind'）配下の実機ビルドでスタイル自体が
+ * 当たらなくなる現象を確認したため、pressed state は useState で持ち、
+ * style には常に配列（非関数）を渡す。
  */
 
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, radius, semantic, spacing, typography } from '@/theme/tokens';
@@ -16,13 +22,16 @@ interface Props {
 
 export function Button({ label, onPress, variant = 'primary', disabled, loading }: Props) {
   const inactive = disabled || loading;
+  const [pressed, setPressed] = useState(false);
   return (
     <Pressable
       onPress={onPress}
       disabled={inactive}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
-      style={({ pressed }) => [
+      style={[
         styles.base,
         styles[variant],
         inactive && styles.inactive,
@@ -48,6 +57,8 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading 
 
 const styles = StyleSheet.create({
   base: {
+    width: '100%',
+    alignSelf: 'stretch',
     borderRadius: radius.lg,
     paddingVertical: spacing.base,
     alignItems: 'center',

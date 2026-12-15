@@ -186,10 +186,9 @@ export default function OnboardingScreen() {
             goalNames={goals
               .map((g) => concerns.data?.find((c) => c.id === g)?.name)
               .filter((n): n is string => n != null)}
-            onStart={() => {
-              if (router.canDismiss()) router.dismissAll();
-              else router.replace('/');
-            }}
+            // オンボーディングはどこから開かれても「ホームに行く」が目的なので、
+            // スタック状態で分岐させず常に置き換える（canDismiss/dismiss系は使わない）
+            onStart={() => router.replace('/')}
             showSignup={!signedIn}
           />
         )}
