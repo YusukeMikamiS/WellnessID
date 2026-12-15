@@ -296,9 +296,7 @@ const styles = StyleSheet.create({
   stat: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth,
+    backgroundColor: colors.tint,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
   },

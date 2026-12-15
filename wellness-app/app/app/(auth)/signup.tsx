@@ -27,10 +27,10 @@ import {
 } from 'react-native';
 
 import { auth } from '@/api';
+import { LegalTextBox } from '@/components/settings/LegalTextBox';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { AGE_BAND_LABELS, areaLabel, EXERCISE_FREQ_LABELS, GENDER_LABELS } from '@/lib/labels';
-import { PRIVACY_TEXT, TERMS_TEXT } from '@/lib/legalText';
 import { PASSWORD_MIN_LENGTH, type SignUpValues, signUpSchema } from '@/lib/validation';
 import { useProfileStore } from '@/stores/profile';
 import { colors, fontFamily, radius, semantic, spacing, typography } from '@/theme/tokens';
@@ -164,11 +164,7 @@ export default function SignupScreen() {
         </View>
 
         <Text style={styles.profileTitle}>利用規約・プライバシーポリシー</Text>
-        <ScrollView style={styles.legalBox} nestedScrollEnabled>
-          <Text style={styles.legalText}>{TERMS_TEXT}</Text>
-          <View style={styles.legalDivider} />
-          <Text style={styles.legalText}>{PRIVACY_TEXT}</Text>
-        </ScrollView>
+        <LegalTextBox />
 
         <Pressable
           style={styles.agree}
@@ -244,23 +240,6 @@ const styles = StyleSheet.create({
   submitError: {
     ...typography.bodySm,
     color: semantic.danger,
-  },
-  legalBox: {
-    maxHeight: 220,
-    backgroundColor: colors.surface,
-    borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
-    padding: spacing.sm,
-  },
-  legalText: {
-    ...typography.caption,
-    color: colors.inkMuted,
-  },
-  legalDivider: {
-    borderTopColor: colors.line,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    marginVertical: spacing.sm,
   },
   agree: {
     flexDirection: 'row',

@@ -79,10 +79,13 @@ const styles = StyleSheet.create({
     minHeight: 56,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
+    backgroundColor: colors.tint,
+    borderWidth: 0,
   },
   on: {
     backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   label: {
     ...typography.bodySm,
