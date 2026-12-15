@@ -161,6 +161,9 @@ export default function OnboardingScreen() {
               onChangeArea={setArea}
             />
             <Button label="これで探してみる" onPress={finish} disabled={!canFinish} />
+            {!canFinish && (
+              <Text style={styles.note}>年代・性別・運動の頻度をすべて選ぶと次に進めます</Text>
+            )}
             <Text style={styles.note}>
               入力内容は、あなたと近い人の評価を出すために使います。口コミを投稿すると、
               年代・性別・エリア・運動の頻度が口コミと一緒に表示されます。

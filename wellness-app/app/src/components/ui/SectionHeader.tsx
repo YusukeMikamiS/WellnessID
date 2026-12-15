@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.titleLg,
-    fontSize: 18,
+    fontSize: 16,
     color: colors.ink,
   },
   action: {
