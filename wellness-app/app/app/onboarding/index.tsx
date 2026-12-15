@@ -6,7 +6,8 @@
  * 3. 準備できました   … あなたと近い人の口コミ件数と、近い人が選んだもの
  *
  * 入力はプロフィールの下書き（stores/profile.ts）として端末に保存し、会員登録で引き継ぐ。
- * 右上の「skip」でホームへ。設定画面から開いたときは、入力済みの内容から始まる。
+ * 1では右上に「skip」を出し、悩み・目的を選ばずに2へ進める（ホームへは戻らない）。
+ * 設定画面から開いたときは、入力済みの内容から始まる。
  *
  * TODO(Functions 実装後)：3の「近い人の口コミ◯件」を estimateCohort（近いユーザーの人数）に差し替える。
  */
@@ -79,11 +80,17 @@ export default function OnboardingScreen() {
       <Stack.Screen
         options={{
           title: TITLES[step],
-          headerRight: () => (
-            <Link href="/" dismissTo accessibilityLabel="スキップしてホームへ">
-              <Text style={styles.skip}>skip</Text>
-            </Link>
-          ),
+          ...(step === 1 && {
+            headerRight: () => (
+              <Pressable
+                onPress={() => setStep(2)}
+                hitSlop={12}
+                accessibilityLabel="悩み・目的の選択をスキップして次へ"
+              >
+                <Text style={styles.skip}>skip</Text>
+              </Pressable>
+            ),
+          }),
           ...(step > 1 && {
             headerLeft: () => (
               <Pressable onPress={() => setStep((s) => (s - 1) as Step)} hitSlop={12}>
@@ -105,7 +112,7 @@ export default function OnboardingScreen() {
         {step === 1 && (
           <>
             <Text style={styles.lead}>
-              気になっていることを選んでください（複数選択可）。{'\n'}
+              気になっていることを1つ以上選んでください（複数選択可）。{'\n'}
               選んだ内容から、カテゴリを横断して探せるようになります。
             </Text>
             <QueryState
@@ -127,7 +134,12 @@ export default function OnboardingScreen() {
                 onChange={setGoals}
               />
             )}
-            <Button label={`次へ（${goals.length}件選択中）`} onPress={() => setStep(2)} />
+            <Button
+              label={`次へ（${goals.length}件選択中）`}
+              onPress={() => setStep(2)}
+              disabled={goals.length === 0}
+            />
+            {goals.length === 0 && <Text style={styles.note}>1つ以上選ぶと次に進めます</Text>}
           </>
         )}
 
