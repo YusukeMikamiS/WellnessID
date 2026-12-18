@@ -8,8 +8,6 @@
  * 入力はプロフィールの下書き（stores/profile.ts）として端末に保存し、会員登録で引き継ぐ。
  * 1では右上に「skip」を出し、悩み・目的を選ばずに2へ進める（ホームへは戻らない）。
  * 設定画面から開いたときは、入力済みの内容から始まる。
- *
- * TODO(Functions 実装後)：3の「近い人の口コミ◯件」を estimateCohort（近いユーザーの人数）に差し替える。
  */
 
 import { useQuery } from '@tanstack/react-query';
@@ -220,6 +218,7 @@ function Result({
   const myCohort = cohortKey(ageBand, gender);
   const overall = useQuery(ranking.rankingQuery(rankingPaths.overall()));
   const cohort = useQuery(ranking.rankingQuery(rankingPaths.cohort(myCohort, scopeKeys.overall())));
+  const estimate = useQuery(onboard.cohortEstimateQuery(ageBand, gender));
 
   const rows = useMemo(
     () => mergeCohortRanking(overall.data?.entries ?? [], cohort.data?.entries ?? []),
@@ -269,10 +268,10 @@ function Result({
   return (
     <>
       <View style={styles.hero}>
-        <Text style={styles.heroLabel}>あなたと近い人の口コミは</Text>
+        <Text style={styles.heroLabel}>あなたと近い人は</Text>
         <Text style={styles.heroNumber}>
-          {cohort.data?.totalN ?? 0}
-          <Text style={styles.heroUnit}>件</Text>
+          {estimate.data?.n ?? 0}
+          <Text style={styles.heroUnit}>人</Text>
         </Text>
         <Text style={styles.heroSummary}>
           {summary.join(' ／ ')}
@@ -281,8 +280,8 @@ function Result({
       </View>
       <QueryState
         subject="ランキング"
-        isPending={overall.isPending || cohort.isPending}
-        error={overall.error ?? cohort.error}
+        isPending={overall.isPending || cohort.isPending || estimate.isPending}
+        error={overall.error ?? cohort.error ?? estimate.error}
       />
       {section('近い人が選んだ PRODUCTS', ['product'])}
       {section('近い人が選んだ SERVICES', ['service', 'pro'])}

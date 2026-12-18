@@ -24,6 +24,7 @@
 
 export { onUserCreated } from './account/claims';
 export { deleteAccount } from './account/deleteAccount';
+export { estimateCohort } from './onboard/estimateCohort';
 export { dailyRakutenPrices } from './price/updateRakutenPrices';
 export { rebuildRankings, weeklyRankings } from './ranking/weekly';
 export { deleteReview } from './review/deleteReview';

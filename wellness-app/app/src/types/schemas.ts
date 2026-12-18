@@ -7,6 +7,7 @@
 
 import { z } from 'zod';
 
+import { AGE_BANDS, GENDERS } from './common';
 import {
   REVIEW_MAX_PHOTOS,
   REVIEW_MIN_TEXT_LENGTH,
@@ -14,6 +15,14 @@ import {
   REVIEW_STARS_MIN,
 } from './constants';
 import { DISCOVERY_SOURCES, PURCHASE_SOURCES, REPORT_REASONS } from './review';
+
+/** コホート推定（onboard.estimateCohort）の検証 */
+export const cohortEstimateInputSchema = z.object({
+  ageBand: z.enum(AGE_BANDS),
+  gender: z.enum(GENDERS),
+});
+
+export type CohortEstimateInput = z.infer<typeof cohortEstimateInputSchema>;
 
 /** 本文の上限（長すぎる投稿を防ぐ）。画面の入力欄の上限と合わせる */
 export const REVIEW_MAX_TEXT_LENGTH = 2000;
