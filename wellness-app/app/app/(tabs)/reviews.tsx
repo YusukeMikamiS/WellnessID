@@ -4,7 +4,9 @@
  * 絞り込み：新着／あなたと近い人／1年以上継続／高評価（★4以上）／自発的な投稿のみ
  * reviews_index を新しい順に読む。ブロック中の相手の口コミは出さない。
  *
- * TODO：もっと読み込む（ページ送り）。今は新しい FEED_LIMIT 件だけを読む。
+ * 「もっと読み込む」は専用のカーソルを持たず、読む件数（FEED_LIMIT の倍数）を広げて
+ * 同じクエリを引き直す方式。口コミの総数が少ない Phase 1 の規模では、都度全件を読み直しても
+ * 負荷・コストとも軽微なため、この単純な実装にしている。
  */
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,6 +16,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { discover, onboard, review } from '@/api';
 import { ReviewCard } from '@/components/review/ReviewCard';
+import { Button } from '@/components/ui/Button';
 import { FilterChips } from '@/components/ui/FilterChips';
 import { QueryState } from '@/components/ui/QueryState';
 import { profileCohort, useProfileStore } from '@/stores/profile';
@@ -34,8 +37,9 @@ export default function ReviewsScreen() {
   const myUid = useSession((s) => s.user?.uid);
   const blockedUids = useSession((s) => s.blockedUids);
   const [filter, setFilter] = useState<Filter>('latest');
+  const [readCount, setReadCount] = useState(FEED_LIMIT);
 
-  const latest = useQuery(review.latestReviewsQuery(FEED_LIMIT));
+  const latest = useQuery(review.latestReviewsQuery(readCount));
   const concerns = useQuery(onboard.concernsQuery);
   const all = useMemo(
     () => withoutBlocked(latest.data ?? [], blockedUids),
@@ -81,7 +85,7 @@ export default function ReviewsScreen() {
     >
       <FilterChips options={options} value={filter} onChange={setFilter} />
       <Text style={styles.caption}>
-        新しい{FEED_LIMIT}件のうち {shown.length}件を表示
+        新しい{readCount}件のうち {shown.length}件を表示
         {filter === 'spontaneous' &&
           shown.length === 0 &&
           '。いま表示している口コミは、すべて運営の依頼などによる投稿です'}
@@ -104,6 +108,15 @@ export default function ReviewsScreen() {
           />
         ))}
       </View>
+      {/* 読んだ件数がちょうど readCount なら、まだ続きがある可能性がある */}
+      {(latest.data?.length ?? 0) === readCount && (
+        <Button
+          label="もっと読み込む"
+          variant="ghost"
+          loading={latest.isFetching}
+          onPress={() => setReadCount((c) => c + FEED_LIMIT)}
+        />
+      )}
     </ScrollView>
   );
 }
