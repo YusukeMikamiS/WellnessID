@@ -22,6 +22,9 @@ export const signInSchema = z.object({
 });
 export type SignInValues = z.infer<typeof signInSchema>;
 
+export const resetPasswordSchema = z.object({ email });
+export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+
 export const signUpSchema = z.object({
   nickname: z
     .string()

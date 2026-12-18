@@ -3,8 +3,6 @@
  *
  * メールアドレスとパスワード（Firebase Auth の Email 認証・CLAUDE.md §2）。
  * ログインしたら、来た画面へ戻る（履歴がなければホームへ）。
- *
- * TODO：パスワード再設定（sendPasswordResetEmail）の導線を置く。
  */
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -97,6 +95,10 @@ export default function LoginScreen() {
         {submitError && <Text style={styles.submitError}>{submitError}</Text>}
         <Button label="ログイン" onPress={() => void onSubmit()} loading={isSubmitting} />
 
+        <Link href="/reset-password" style={styles.forgotLink}>
+          パスワードをお忘れですか？
+        </Link>
+
         <Text style={styles.footer}>
           アカウントをお持ちでない方は{'\n'}
           <Link href="/signup" replace style={styles.link}>
@@ -136,6 +138,11 @@ const styles = StyleSheet.create({
   submitError: {
     ...typography.bodySm,
     color: semantic.danger,
+  },
+  forgotLink: {
+    ...typography.bodySm,
+    color: colors.primary,
+    textAlign: 'center',
   },
   footer: {
     ...typography.bodySm,

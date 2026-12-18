@@ -35,6 +35,7 @@ export default function AuthLayout() {
     >
       <Stack.Screen name="login" options={{ title: 'ログイン' }} />
       <Stack.Screen name="signup" options={{ title: '新規登録' }} />
+      <Stack.Screen name="reset-password" options={{ title: 'パスワード再設定' }} />
     </Stack>
   );
 }

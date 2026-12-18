@@ -11,6 +11,7 @@ import { FirebaseError } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
   updateProfile as updateAuthProfile,
@@ -81,6 +82,19 @@ export async function deleteAccount(): Promise<{ anonymizedReviews: number }> {
 
 export async function signOut(): Promise<void> {
   await firebaseSignOut(auth());
+}
+
+/**
+ * パスワード再設定メールを送る。
+ * 登録の有無を外部から判別できないよう、未登録のメールアドレスでもエラーにしない。
+ */
+export async function sendPasswordReset(email: string): Promise<void> {
+  try {
+    await sendPasswordResetEmail(auth(), email);
+  } catch (error) {
+    if (error instanceof FirebaseError && error.code === 'auth/user-not-found') return;
+    throw error;
+  }
 }
 
 /** ログイン状態の変化を受け取る。戻り値を呼ぶと購読をやめる */
