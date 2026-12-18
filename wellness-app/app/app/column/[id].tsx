@@ -67,7 +67,8 @@ export default function ColumnScreen() {
           <Text style={styles.title}>{c.title}</Text>
           <Text style={styles.meta}>
             {publishedAt}
-            {c.supervisedBy ? ` ／ 監修：${c.supervisedBy}` : ''}
+            {c.supervisedBy &&
+              ` ／ 監修：${c.supervisedBy}${c.supervisorTitle ? `（${c.supervisorTitle}）` : ''}`}
           </Text>
         </View>
 

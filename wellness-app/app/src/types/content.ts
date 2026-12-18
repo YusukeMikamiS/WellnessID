@@ -24,11 +24,10 @@ export interface Column {
   heroImageUrl?: string;
   /** 記事末に紹介するアイテム */
   itemIds: string[];
-  /**
-   * 監修者の表示。
-   * TODO(M2): 監修体制・法務確認ルートの確定待ち（WBS rev4、10/10期限）。
-   */
+  /** 監修者の氏名。未設定なら監修なしの記事として扱う */
   supervisedBy?: string;
+  /** 監修者の肩書・資格（例：「医師」「管理栄養士」）。supervisedBy とあわせて表示する */
+  supervisorTitle?: string;
   publishedAt: EpochMillis | null;
 }
 
